@@ -41,7 +41,7 @@ source_sh_files() {
     local EXCLUDE_FILES=("") # filenames to exclude. This will exclude irrespective of the directory, unlike EXCLUDE_FILES_BY_DIR
     # local EXCLUDE_FILES=("aws.sh" "docker.sh")              # filenames to exclude
 
-    local EXCLUDE_DIRS=("text-processing" "system" "cloud") # DIRECTORY/FOLDER names to exclude (anywhere in path)
+    local EXCLUDE_DIRS=("text-processing" "system") # DIRECTORY/FOLDER names to exclude (anywhere in path)
 
     # === ASSOCIATIVE ARRAY: key = folder name, value = filenames to exclude within that folder only ===
     # This only excludes files (values) in specific directories (keys)
