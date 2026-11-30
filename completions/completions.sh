@@ -77,7 +77,10 @@ fi
 #=======================================
 # Prerequisite - Ensure bash-completion is already installed.
 # Can install on Windows with command: choco install bash-completion
-source <(minikube completion bash)
+# Guarded like kubectl/helm/gh: without minikube installed, this line would print an error in every new shell.
+if command -v minikube &> /dev/null; then
+    source <(minikube completion bash)
+fi
 
 #=========================================
 # DOCKER CLI Auto-Completion SCRIPTS     #
@@ -87,7 +90,10 @@ source <(minikube completion bash)
 # When you type a command like 'docker ru<TAB>', it auto-completes to 'docker run', and similarly for Docker Compose commands 'docker compose exec <will provide all service names running>'.
 # The command 'docker completion bash' outputs a Bash script that defines completions for Docker commands. When you wrap it with eval "$( ... )", the shell immediately evaluates the script and loads the completions
 #eval "$(docker completion bash)" - Eval command might run into security risks, complex scripts might cause quoting issues, and are less efficient for running scripts than source command.
-source <(docker completion bash)
+# Guarded like kubectl/helm/gh: without docker installed, this line would print an error in every new shell.
+if command -v docker &> /dev/null; then
+    source <(docker completion bash)
+fi
 
 #=============================================================
 # Helm (Kubernetes Package Manager) Auto-Completion SCRIPTS  #
