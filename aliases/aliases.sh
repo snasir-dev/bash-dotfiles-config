@@ -127,7 +127,7 @@ alias desktop='cd ~/Desktop'                                     # Go directly t
 alias documents='cd ~/Documents'                                 # Go directly to your Documents directory.
 alias pictures='cd $USERPROFILE/Pictures'                        # Go directly to your Pictures directory.
 alias videos='cd $USERPROFILE/Videos'                            # Go directly to your Videos directory.
-alias obsidian='cd $USERPROFILE/Documents/@OBSIDIAN/@MAIN_VAULT' # Go directly to main Obsidian vault.
+alias obsidian='cd $WORKSPACE_DIR/@OBSIDIAN/@MAIN_VAULT'         # Go directly to main Obsidian vault.
 
 # WORKSPACE_DIR=~/Documents/@MAIN_WORKSPACE # Cannot use quotes, will treat "~" as literal string. No Quotes or using $HOME env variable works.
 # Prefix going to specific directories with "." Use ".." to open directories with git repositories initialized.
@@ -145,7 +145,7 @@ alias ".REPO_fullstack-react-net-app"='cd $WORKSPACE_DIR/@REPOS/@APPS/fullstack/
 alias ".REPO_shared-resources-repo"='cd $WORKSPACE_DIR/@REPOS/@SHARED_RESOURCES_REPO'
 alias ".REPO_bash"='cd $BASH_DIR'
 alias ".REPO_orbz-cli"='cd $WORKSPACE_DIR/@REPOS/\SCRIPTS_SHELLS_CLI_TOOLS/CLI_TOOLS/orbz-cli'
-alias ".REPO_obsidian_main_vault"='cd $HOME/Documents/@OBSIDIAN/@MAIN_VAULT'
+alias ".REPO_obsidian_main_vault"='cd $WORKSPACE_DIR/@OBSIDIAN/@MAIN_VAULT'
 
 # Visual File Directory - Tree like structure
 # Official "tree" command with git-bash.
