@@ -27,3 +27,7 @@
 
 # Force LF line endings for shell scripts (.sh files)
 *.sh text eol=lf
+
+# shellcheck can't read its own config file with Windows (CRLF) line endings, and core.autocrlf=true
+# gives every fresh checkout (a new clone, a worktree) CRLF unless told otherwise.
+.shellcheckrc text eol=lf

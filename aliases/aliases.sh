@@ -220,24 +220,31 @@ alias "kgns"="kubectl config view --minify | grep namespace"
 # alias r="source ~/.bashrc"
 
 # Function to reload the shell, with an option for setting debug output
-# Optionally takes a single argument: 'true' to enable debug output. If no value is provided, defaults to 'false'.
-# Usage: reload_shell [-d|--d|--debug|--verbose|true]
+# Verbose (one "Sourcing ..." line per file) unless told to be silent.
+# Usage: reload_shell [-s|--silent|-q|--quiet|false] [--rebuild]
+#   --rebuild  delete the startup cache (~/.cache/bash-repo: saved tool output + the file list) first,
+#              so every tool's setup is generated fresh -- e.g. after upgrading a tool whose scoop/choco
+#              shim kept its old timestamp. The first load afterwards is slow again (~3 s), once.
+#   Both can be combined, in any order:  r -s --rebuild
 
 reload_shell() {
-    local arg="$1"
+    local arg debug=true
 
     # Default to DEBUG=true, unless we specify any of these arguments (false, -s, --silent, -q, --quiet)
-    case "$arg" in
-        # If the argument matches any of these "off" patterns, disable debug mode.
-        false | -s | --silent | -q | --quiet)
-            export DEBUG=false
-            ;;
-        # For any other argument, OR if NO argument is provided, enable debug mode.
-        *)
-            # echo "🐞🐞🐞 Debug mode enabled. Sourcing ~/.bashrc... 🐞🐞🐞"
-            export DEBUG=true
-            ;;
-    esac
+    for arg in "$@"; do
+        case "$arg" in
+            # If the argument matches any of these "off" patterns, disable debug mode.
+            false | -s | --silent | -q | --quiet)
+                debug=false
+                ;;
+            --rebuild)
+                # ${VAR:?} aborts instead of running `rm -rf ""` if the variable were ever empty.
+                [[ -n ${BASH_REPO_CACHE:-} ]] && rm -rf -- "${BASH_REPO_CACHE:?}"
+                ;;
+        esac
+    done
+    # For any other argument, OR if NO argument is provided, debug mode stays on.
+    export DEBUG=$debug
 
     # INVERSE CONDITION ABOVE. Since we want to enable debug mode by default, we are providing silent flags instead of debug flags. Belows is reference to reverse the logic.
     # Match any of the debug-like inputs (-d, --d, -debug, --debug, -v, --verbose, true)
@@ -253,8 +260,14 @@ reload_shell() {
     #     ;;
     # esac
 
-    # Source the .bashrc file to apply changes
-    source ~/.bashrc
+    # Re-run main.sh -- exactly what ~/.bashrc does (it only sets BASH_DIR and sources main.sh). Going
+    # straight to "$BASH_DIR/main.sh" means a shell started on another copy of this repo (a worktree,
+    # a test checkout) reloads THAT copy instead of jumping back to ~/.config/bash.
+    if [[ -n ${BASH_DIR:-} && -f $BASH_DIR/main.sh ]]; then
+        source "$BASH_DIR/main.sh"
+    else
+        source ~/.bashrc
+    fi
 
     # Unset DEBUG after sourcing to clean up the environment
     unset DEBUG

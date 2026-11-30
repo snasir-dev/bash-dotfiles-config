@@ -4,6 +4,7 @@
 # @check: declare -F fdhelp fdpatterns > /dev/null
 # @check: alias fdi > /dev/null
 # @check: fd --version > /dev/null
+# @check: _lazy_complete_load fd; (( $? == 124 )) && [[ $(complete -p fd) != *_lazy_complete_load* ]]   # first TAB swaps the placeholder for fd's real completion
 
 # fd is used for Finding files and directories. What is fd? A modern alternative to 'find' command, it is faster, has more user-friendly syntax and sensible defaults (IMPORTANT: it respects .gitignore by default).
 
@@ -191,16 +192,6 @@ alias fdsrc='fd -e c -e cpp -e h -e hpp -e cs -e js -e ts -e py -e java'
 # fd (Rust-based Find) Auto-Completion SCRIPT   #
 #===============================================
 # Official repo: https://github.com/sharkdp/fd
-# Bash completion is supported via: `fd --completion bash`
-# This loads `fd` auto-completion in Bash if it's installed and in PATH.
-
-if command -v fd &> /dev/null; then
-    source <(fd --gen-completions bash)
-fi
-
-# If you want better performance (recommended), store the generated script once:
-# fd --gen-completions bash > ~/.bash_completions/fd
-# Then source it in your .bashrc or .bash_profile:
-# if [ -f ~/.bash_completions/fd ]; then
-#     source ~/.bash_completions/fd
-# fi
+# `fd --gen-completions bash` prints the script. Loaded lazily on the first `fd <TAB>` from the
+# startup cache (lazy_complete, functions/startup-cache.sh) -- nothing runs at shell start.
+lazy_complete fd -- fd --gen-completions bash

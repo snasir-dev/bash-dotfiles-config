@@ -40,10 +40,13 @@
 # IMPORTANT - using '--cmd cd' will no longer allow us to use 'z' command. Instead we will use 'cd' and for launching zoxide interactive mode do 'cdi' instead of 'zi'.
 # Reload safety: zoxide only checks PROMPT_COMMAND's FIRST element for its hook, and on a reload
 # oh-my-posh has just put `_omp_hook` there -- so zoxide added itself again on every reload.
-# Drop ours first so the eval below installs exactly one copy.
+# Drop ours first so the line below installs exactly one copy.
 prompt_command_remove __zoxide_hook
-eval "$(zoxide init bash)"
-# eval "$(zoxide init bash --cmd cd)"  # uncomment this line and comment the above line to override 'cd' command with zoxide.
+# `zoxide init bash` PRINTS the setup script (z, zi, the prompt hook). It's saved once in the startup
+# cache (functions/startup-cache.sh) and read back from then on, so zoxide isn't started at every
+# shell start. Changing the flags below regenerates it automatically on the next reload.
+startup_cache init/zoxide.bash -- zoxide init bash && source "$REPLY"
+# startup_cache init/zoxide.bash -- zoxide init bash --cmd cd && source "$REPLY"  # uncomment this line and comment the above line to override 'cd' command with zoxide.
 # OVERRIDE 'cd' ALIASES Following allows us to use both 'z' and 'cd' commands easily.
 alias cd='z' # optional: let 'cd' be a wrapper to z. This will allow us to use both 'z', 'zi'
 

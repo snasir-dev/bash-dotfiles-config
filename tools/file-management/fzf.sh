@@ -4,6 +4,7 @@
 # @check: declare -F _fzf_compgen_path _fzf_compgen_dir _fzf_comprun > /dev/null
 # @check: [[ -n $FZF_DEFAULT_OPTS && -n $FZF_CTRL_T_COMMAND ]]
 # @check: fzf --version > /dev/null
+# @check: [[ -s $BASH_REPO_CACHE/init/fzf.bash ]] && declare -F fzf-file-widget __fzf_cd__ > /dev/null   # key bindings loaded from the startup cache
 
 #=======================================
 # FZF - Setup a CUSTOM THEME for fzf
@@ -254,11 +255,12 @@ _fzf_comprun() {
 # These bindings greatly enhance file navigation and command recall in interactive shell sessions.
 # Pre-requisite - Ensure `fzf` is installed and available in PATH.
 # Can install on Windows with: choco install fzf
-
-if command -v fzf &> /dev/null; then
-    # Set up fzf key bindings and fuzzy completion
-    eval "$(fzf --bash)"
-fi
+#
+# `fzf --bash` PRINTS that setup script. It's saved once in the startup cache
+# (functions/startup-cache.sh) and read back from then on, so fzf isn't started at every shell start.
+# Note: most of fzf's setup time is the script's OWN work when it runs (it inspects every existing
+# tab completion), and that part still happens every time -- the cache only saves starting fzf.
+startup_cache init/fzf.bash -- fzf --bash && source "$REPLY"
 
 # See setting up fzf key bindings section for advanced customization options
 # Source: https://github.com/junegunn/fzf?tab=readme-ov-file#key-bindings-for-command-line

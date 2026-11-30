@@ -4,6 +4,7 @@
 # @check: PATH="/a:/x:/b:/x:/x"; path_prepend /x; [[ $PATH == "/x:/a:/b" ]]   # an already-duplicated PATH ends up with exactly one copy, at the front
 # @check: [[ ":$PATH:" == *":$BASH_DIR/BASH_SCRIPTS:"* && ":$PATH:" == *":$QUICKLOOK_UNIX_PATH:"* ]]
 # @check: [[ -z $(tr ':' '\n' <<< "$PATH" | grep -Fx -e "$BASH_DIR/BASH_SCRIPTS" -e "$QUICKLOOK_UNIX_PATH" | sort | uniq -d) ]]   # reload must not duplicate them
+# @check: [[ $QUICKLOOK_UNIX_PATH == "$(cygpath -u "$LOCALAPPDATA/Programs/QuickLook")" ]]   # the pure-bash conversion matches cygpath
 
 # ======================================================================
 # path_prepend <dir> - THE way every file in this repo adds to PATH
@@ -55,7 +56,14 @@ path_prepend() {
 # Append directory to path
 # $LOCALAPPDATA = C:\Users\Syed\AppData\Local
 # Quicklook is installed in C:\Users\Syed\AppData\Local\Programs\QuickLook
-QUICKLOOK_UNIX_PATH=$(cygpath -u "$LOCALAPPDATA/Programs/QuickLook")
+# Windows path -> Unix path in pure bash: `cygpath -u` gives the same result, but starting it costs
+# ~20 ms on every shell start. "C:\Users\..." -> "C:/Users/..." -> "/c/Users/...".
+_ql_path="${LOCALAPPDATA//\\//}"
+if [[ $_ql_path =~ ^([A-Za-z]):(.*)$ ]]; then
+    _ql_path="/${BASH_REMATCH[1],,}${BASH_REMATCH[2]}"
+fi
+QUICKLOOK_UNIX_PATH="$_ql_path/Programs/QuickLook"
+unset _ql_path
 path_prepend "$QUICKLOOK_UNIX_PATH"
 
 # # Can also easily do $LOCALAPPDATA/Programs/QuickLook:$PATH

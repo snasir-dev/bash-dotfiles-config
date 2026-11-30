@@ -27,6 +27,54 @@ fi
 # return exits the script if shell is non-interactive
 [[ $- != *i* ]] && return
 
+# Where saved tool output and the file list below live (see functions/startup-cache.sh).
+# Safe to delete at any time -- or run `reload --rebuild` -- and everything is simply rebuilt.
+: "${BASH_REPO_CACHE:=${XDG_CACHE_HOME:-$HOME/.cache}/bash-repo}"
+
+# =====================================================================================
+# File list: which .sh files to source -- without starting `find` six times per shell
+# =====================================================================================
+# Starting `find` costs ~40 ms on Windows, and it used to run once per folder below (~250 ms).
+# The list only changes when a .sh file is ADDED, REMOVED or RENAMED, and each of those updates the
+# timestamp of the folder it's in. So `find` runs once, the list is saved together with every folder
+# in it, and it's reused until one of those folders is newer than the saved list (or a folder is gone).
+# Editing a file's CONTENTS never needs a rebuild: every file is still sourced from disk each time.
+# One list per repo location ($BASH_DIR), so a worktree or x-test-bash-repo.sh never shares yours.
+# Sets the globals _BR_FILES (in find's order, same as before) and _BR_DIRS.
+_bash_repo_file_list() {
+    local list="$BASH_REPO_CACHE/files-${BASH_DIR//[^A-Za-z0-9]/_}.sh" d stale=""
+    local -a roots=("$BASH_DIR"/{config,env,functions,aliases,completions,tools})
+    _BR_FILES=()
+    _BR_DIRS=()
+
+    # Saved list: plain assignments (not `declare`), so sourcing it here sets the globals.
+    if [[ -s $list ]] && source "$list" && ((${#_BR_DIRS[@]})); then
+        for d in "${_BR_DIRS[@]}"; do
+            if [[ ! -d $d || $d -nt $list ]]; then
+                stale=1
+                break
+            fi
+        done
+    else
+        stale=1
+    fi
+    [[ -z $stale ]] && return 0
+
+    # Rebuild: -print0 + mapfile -d '' keeps paths with spaces or odd characters intact.
+    mapfile -d '' _BR_FILES < <(find "${roots[@]}" -type f -name "*.sh" -print0 2> /dev/null)
+    mapfile -d '' _BR_DIRS < <(find "${roots[@]}" -type d -print0 2> /dev/null)
+    mkdir -p "$BASH_REPO_CACHE" 2> /dev/null || return 0
+    {
+        printf '_BR_FILES=('
+        printf '%q ' "${_BR_FILES[@]}"
+        printf ')\n_BR_DIRS=('
+        printf '%q ' "${_BR_DIRS[@]}"
+        printf ')\n'
+    } > "$list.$$.tmp" 2> /dev/null && mv -f "$list.$$.tmp" "$list" 2> /dev/null
+    return 0
+}
+_bash_repo_file_list
+
 # =====================================================================================
 # Helper: safely source all '.sh' files under a directory and its sub-directories
 # Arguments:
@@ -53,14 +101,11 @@ source_sh_files() {
     # EXCLUDE_FILES_BY_DIR["containers"]="docker.sh kubernetes.sh"
     # EXCLUDE_FILES_BY_DIR["file-management"]="ripgrep.sh"
 
-    # `while IFS= read -r -d '' file; do ... done < <(...)` is process substitution:
-    # - IFS=         → disables word splitting, reads the whole line
-    # - -r           → disables backslash escaping
-    # - -d ''        → sets the delimiter to null (for use with `-print0`)
-    # - < <(...)     → process substitution feeds output of `find` into the loop, safely
-    #
-    # This ensures robust and safe reading of file paths, even those with special characters
-    while IFS= read -r -d '' file; do
+    # Walk the saved file list (_bash_repo_file_list, above) and keep the files under $dir.
+    # The list is in the same order `find "$dir"` used to produce, so files load in the same order.
+    # `[[ -f $file ]]` skips a file deleted since the list was saved (normally the list notices first).
+    for file in "${_BR_FILES[@]}"; do
+        [[ $file == "$dir"/* && -f $file ]] || continue
 
         # Pure Bash way to get the filename
         # ${file##*/} → Remove everything up to and including the last `/`
@@ -122,12 +167,7 @@ source_sh_files() {
 
         # Source the file into the current shell (not a subshell)
         source "$file"
-
-        # Use `find` to locate all `.sh` files under the directory tree
-        #   -type f      → only files (not directories)
-        #   -name "*.sh" → only files ending with .sh
-        #   -print0      → output null-separated paths (safe for filenames with spaces/newlines)
-    done < <(find "$dir" -type f -name "*.sh" -print0)
+    done
 }
 
 # ======================================================================
@@ -188,8 +228,10 @@ fi
 source_sh_files "Tools: CLI Tools Config Files" "$BASH_DIR/tools"
 echo ""
 
-# Run fastfetch when a new interactive shell starts
-if command -v fastfetch > /dev/null 2>&1; then
+# Run fastfetch when a new interactive shell starts -- but not on a reload (src / r / reload) of a
+# shell that already showed it. _BASH_REPO_LOADED is set at the very end of this file and is NOT
+# exported, so every new shell (including one started from this one) still shows it.
+if [[ -z ${_BASH_REPO_LOADED:-} ]] && command -v fastfetch > /dev/null 2>&1; then
     fastfetch
     echo ""
 fi
@@ -199,3 +241,6 @@ fi
 if [[ $DEBUG == true ]]; then
     printf '\e[2mTo check everything still works, run x and pick x-test-bash-repo.sh (or just type its name). It takes ~15 s and checks syntax + shellcheck, clean load and reload, cd aliases, and each tool.\e[0m\n'
 fi
+
+# Marks this shell as loaded, so the next source of this file knows it's a reload (see fastfetch above).
+_BASH_REPO_LOADED=1

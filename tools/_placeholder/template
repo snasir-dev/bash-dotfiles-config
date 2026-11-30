@@ -32,3 +32,9 @@
 # --- ALIASES ---
 
 # --- COMPLETIONS ---
+# If the tool PRINTS bash code (an init script or a completion script), don't run it at every shell
+# start -- starting a program on Windows costs 17-340 ms. Use the startup cache
+# (functions/startup-cache.sh) instead:
+#   tab completion, loaded on the first TAB:   lazy_complete <tool> -- <tool> completion bash
+#   setup that must exist at startup:          startup_cache init/<tool>.bash -- <tool> init bash && source "$REPLY"
+# NOT:  source <(<tool> completion bash)   /   eval "$(<tool> init bash)"

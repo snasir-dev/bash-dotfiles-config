@@ -2,6 +2,7 @@
 
 # @requires: bat
 # @check: bat --version > /dev/null
+# @check: _lazy_complete_load bat; (( $? == 124 )) && [[ $(complete -p bat) != *_lazy_complete_load* ]]   # first TAB swaps the placeholder for bat's real completion
 
 # Official Github: https://github.com/sharkdp/bat
 
@@ -44,10 +45,8 @@
 # bat Auto-Completion SCRIPTS                    #
 #=================================================
 # Official bat Documentation: https://github.com/sharkdp/bat?tab=readme-ov-file#from-cratesio
-# The bat --generate-completion-script bash command generates the completion script.
-# Sourcing this output enables tab completion for bat flags, languages, and themes.
-# Pre-requisite - Ensure bat is installed and available in PATH.
+# `bat --completion bash` prints the script (tab completion for bat flags, languages, and themes).
+# Loaded lazily on the first `bat <TAB>` from the startup cache (lazy_complete,
+# functions/startup-cache.sh) -- nothing runs at shell start.
 # Can install on Windows with command: choco install bat -y
-if command -v bat &>/dev/null; then    
-    source <(bat --completion bash)
-fi
+lazy_complete bat -- bat --completion bash

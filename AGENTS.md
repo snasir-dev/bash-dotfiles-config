@@ -13,8 +13,9 @@ There is no build step or package manager. "Running" this project means sourcing
 
 - **Verify the whole repo**: `x-test-bash-repo.sh` (~15 s; `--static` for just syntax + shellcheck). Run it after any change or refactor. It starts a fresh shell on this repo's own files and checks: clean load, clean reload, startup time, every `cd` alias target exists, and each sourced file's check lines. Exit code 1 = a FAIL; a missing tool is a SKIP, not a FAIL.
   - Check lines are column-0 comments at the top of any sourced file (zero startup cost): `# @requires: bin ...` and `# @check: <bash that must exit 0>`. **New tool files must carry them** — see `tools/_placeholder/template`. A bug that only shows when a function is *called* (not when sourced) needs its own `@check`; see `tools/file-management/yazi.sh`.
-- **Reload the shell after any change**: `src` / `reload` / `refresh` / `r` / `R` (all aliases for `reload_shell`, defined in `aliases/aliases.sh`) — re-sources `~/.bashrc`, which re-runs the whole bootstrap chain below. This is the primary way to verify a change works.
-  - `reload_shell` defaults to verbose (`DEBUG=true`), printing a `Sourcing [label (folder/file)]: path` line for every file loaded. Pass `false` / `-s` / `--silent` / `-q` / `--quiet` to silence it: `reload_shell -s`.
+- **Reload the shell after any change**: `src` / `reload` / `refresh` / `r` / `R` (all aliases for `reload_shell`, defined in `aliases/aliases.sh`) — re-sources `$BASH_DIR/main.sh` (what `~/.bashrc` does), re-running the whole bootstrap chain below. This is the primary way to verify a change works.
+  - `reload_shell` defaults to verbose (`DEBUG=true`), printing a `Sourcing [label (folder/file)]: path` line for every file loaded. Pass `false` / `-s` / `--silent` / `-q` / `--quiet` to silence it: `reload_shell -s`. `--rebuild` first deletes the startup cache (below).
+- **Try another checkout (a worktree) without touching `~/.bashrc`**: `BASH_DIR=<checkout> bash --rcfile <checkout>/main.sh -i`; `exit` returns to the normal shell.
 - **First-time install on a machine**: `./setup_bash.sh` from the repo root — backs up any existing `~/.bashrc`/`~/.bash_profile` to a timestamped folder, symlinks them to this repo's `config/setup/` copies, and creates `~/.bash_local` if missing.
 - **Run/find a standalone script**: type `scripts`, `x`, or `X` to fuzzy-pick and run any script under `BASH_SCRIPTS/` via `fzf` (see `x-script-selector.sh`), or call it directly by filename — `BASH_SCRIPTS/` is on `PATH`.
 - **Formatting**: `.editorconfig` encodes `shfmt` conventions for this repo — LF line endings, 4-space indent, `bash` variant, `binary_next_line`, `switch_case_indent`, `space_redirects`, `simplify_binary`. Match these by hand if `shfmt` isn't run.
@@ -26,7 +27,7 @@ Everything hinges on one env var, `$BASH_DIR`, and one entry-point script, `main
 
 1. `~/.bashrc` on the machine is a **symlink** to `config/setup/.bashrc` in this repo (created by `setup_bash.sh`). Editing either path edits the same file.
 2. `config/setup/.bashrc` sets `export BASH_DIR="$HOME/.config/bash"` — the single source of truth for where this repo lives on disk — then does `source "$BASH_DIR/main.sh"`. If the repo's install location ever changes, that file's header comment says to update it in **3 places**: `.bashrc`, `.bash_profile`, and `BASH_REPO_DIR` in `setup_bash.sh` (plus the README).
-3. `main.sh` defines `source_sh_files(label, dir)`: it recursively finds every `*.sh` under a directory and `source`s each one, skipping anything listed in its `EXCLUDE_FILES` / `EXCLUDE_DIRS` / `EXCLUDE_FILES_BY_DIR` (per-folder) arrays. It then calls this helper in a **fixed, load-bearing order**:
+3. `main.sh` defines `source_sh_files(label, dir)`: it takes every `*.sh` under a directory — from a file list `main.sh` caches in `$BASH_REPO_CACHE`, rebuilt by `find` whenever a folder's timestamp says a file was added, removed or renamed — and `source`s each one, skipping anything listed in its `EXCLUDE_FILES` / `EXCLUDE_DIRS` / `EXCLUDE_FILES_BY_DIR` (per-folder) arrays. It then calls this helper in a **fixed, load-bearing order**:
 
    ```
    config → env → functions → aliases → completions → (theme, sourced directly) → tools
@@ -34,10 +35,12 @@ Everything hinges on one env var, `$BASH_DIR`, and one entry-point script, `main
 
    `functions` must load before `aliases` because some aliases call functions defined there. After the sweep, `main.sh` also:
    - `path_prepend "$BASH_DIR/BASH_SCRIPTS"` — makes every script in `BASH_SCRIPTS/` runnable by filename.
-
-   Every file is re-sourced on each reload, so anything that *accumulates* must be idempotent: add PATH entries only with `path_prepend` (`env/path.sh`), and call `prompt_command_remove <hook>` (`functions/prompt-command.sh`) before installing a `PROMPT_COMMAND` hook.
    - Sources `~/.bash_local` if present — gitignored, machine-specific overrides/secrets, never committed.
    - Sources `config/themes/oh-my-posh/setup_oh_my_posh.sh` directly (not part of the generic sweep) and warns if it's missing.
+
+   Every file is re-sourced on each reload, so anything that *accumulates* must be idempotent: add PATH entries only with `path_prepend` (`env/path.sh`), and call `prompt_command_remove <hook>` (`functions/prompt-command.sh`) before installing a `PROMPT_COMMAND` hook.
+
+   **Never run a tool at startup just to get bash code it prints** (`source <(tool completion bash)`, `eval "$(tool init bash)"`) — each program start costs 17–340 ms on Windows. Use `functions/startup-cache.sh`: `lazy_complete <tool> -- <tool> completion bash` for tab completion (loaded on first TAB), or `startup_cache init/<tool>.bash -- <tool> init bash && source "$REPLY"` for setup needed at startup. Output is saved in `~/.cache/bash-repo` and regenerated when the tool's binary, the command, the bash version, or a watched input file changes; `reload --rebuild` wipes it.
 
 ## Directory map (what goes where)
 

@@ -4,8 +4,9 @@
 #
 # USAGE:  x-test-bash-repo.sh            static + shell load + per-file checks
 #         x-test-bash-repo.sh --static   syntax + shellcheck only (a few seconds, no shell is started)
-# ENV:    BASH_TEST_BUDGET_MS   max allowed startup time in ms          (default 5000; ~3100 measured)
-#         BASH_TEST_TIMEOUT     seconds before the child shell is killed (default 60)
+# ENV:    BASH_TEST_BUDGET_MS         max cold-load time in ms, empty cache (default 5000; ~3000 measured)
+#         BASH_TEST_RELOAD_BUDGET_MS  max reload time in ms, warm cache     (default 1000; ~300 measured)
+#         BASH_TEST_TIMEOUT           seconds before the child shell is killed (default 60)
 # EXIT:   0 = nothing failed (SKIPs are fine), 1 = at least one FAIL
 #
 # READING THE OUTPUT: every line starts with the seconds since the run began. `>` lines announce a step
@@ -17,8 +18,12 @@
 # run by its own path tests its own files.
 #   1. Static  `bash -n` (syntax) and `shellcheck` over every .sh file git knows about.
 #   2. Load    one fresh interactive shell sources main.sh. Anything on stderr, a warning, or a startup
-#              slower than the budget is a FAIL.
-#   3. Reload  main.sh is sourced a SECOND time in the same shell (what `reload` does). Catches files that
+#              slower than the budget is a FAIL. It starts from an EMPTY, throwaway startup cache (see
+#              functions/startup-cache.sh), so every tool's setup is generated for real -- and your own
+#              ~/.cache/bash-repo is never read or touched.
+#   3. Reload  main.sh is sourced a SECOND time in the same shell (what `reload` does), now reading the
+#              cache the load just filled -- so its time is roughly what every normal shell start costs,
+#              and it has its own, tighter budget. Catches files that
 #              error or hang when sourced twice. It can NOT see a function whose body was silently
 #              rewritten (the yazi y() bug: an alias expanded inside the body, and it only blew up when
 #              y was CALLED) -- assert that kind of thing with a @check, as yazi.sh does.
@@ -269,10 +274,16 @@ _xtbr_shell_phase() {
 
 # $1 = 1 (cold load) or 2 (reload), $2 = elapsed ms.
 _xtbr_load_report() {
-    local n="$1" ms="$2" label errf outf warn errs
+    local n="$1" ms="$2" label errf outf warn errs budget budget_var
     errf="$XTBR_WORK/load$n.err"
     outf="$XTBR_WORK/load$n.out"
-    if [[ $n == 1 ]]; then label="cold load"; else label="reload (main.sh sourced again)"; fi
+    if [[ $n == 1 ]]; then
+        label="cold load (empty cache)"
+        budget=$XTBR_BUDGET_MS budget_var=BASH_TEST_BUDGET_MS
+    else
+        label="reload (main.sh sourced again, warm cache)"
+        budget=$XTBR_RELOAD_BUDGET_MS budget_var=BASH_TEST_RELOAD_BUDGET_MS
+    fi
 
     # The child has no terminal input, so readline is off and every `bind` in config/bash_keybinds.sh warns
     # "line editing not enabled". That is an artefact of this test, not a repo bug, so ignore exactly that.
@@ -283,10 +294,10 @@ _xtbr_load_report() {
         _xtbr_rec PASS "Shell load" "$label: no errors"
     fi
 
-    if ((ms > XTBR_BUDGET_MS)); then
-        _xtbr_rec FAIL "Shell load" "$label: too slow" "${ms} ms, budget ${XTBR_BUDGET_MS} ms (BASH_TEST_BUDGET_MS)"
+    if ((ms > budget)); then
+        _xtbr_rec FAIL "Shell load" "$label: too slow" "${ms} ms, budget ${budget} ms ($budget_var)"
     else
-        _xtbr_rec PASS "Shell load" "$label: ${ms} ms" "budget ${XTBR_BUDGET_MS} ms"
+        _xtbr_rec PASS "Shell load" "$label: ${ms} ms" "budget ${budget} ms"
     fi
 
     # main.sh/completions.sh report some problems with echo (stdout), not stderr.
@@ -425,7 +436,8 @@ x-test-bash-repo() {
     XTBR_WORK=$(mktemp -d) || return 2
     XTBR_RESULTS="$XTBR_WORK/results.tsv"
     XTBR_BUDGET_MS="${BASH_TEST_BUDGET_MS:-5000}"
-    export XTBR_TREE XTBR_WORK XTBR_RESULTS XTBR_BUDGET_MS
+    XTBR_RELOAD_BUDGET_MS="${BASH_TEST_RELOAD_BUDGET_MS:-1000}"
+    export XTBR_TREE XTBR_WORK XTBR_RESULTS XTBR_BUDGET_MS XTBR_RELOAD_BUDGET_MS
     # shellcheck disable=SC2064  # expand the temp dir NOW so the trap still works if the variable changes
     trap "rm -rf '$XTBR_WORK'" EXIT
     : > "$XTBR_RESULTS"
@@ -449,6 +461,11 @@ if [[ ${1:-} == --child ]]; then
     # CHILD MODE (interactive shell started by _xtbr_shell_phase). `source` must stay at the top level,
     # not inside a function: `declare` in a sourced file would otherwise become function-local.
     export BASH_DIR="$XTBR_TREE"
+
+    # A throwaway, EMPTY startup cache (functions/startup-cache.sh): the cold load below generates every
+    # tool's setup for real, the reload reads it back, and the user's own ~/.cache/bash-repo is untouched.
+    # Removed with $XTBR_WORK when the run ends.
+    export BASH_REPO_CACHE="$XTBR_WORK/cache"
 
     # DEBUG=true makes main.sh print one "Sourcing [..]: path" line per file. We use that as the list of
     # sourced files, and the parent uses it to say which file a slow or hung load is on.

@@ -3,6 +3,7 @@
 # @requires: oh-my-posh
 # @check: declare -F _omp_hook > /dev/null
 # @check: (( $(printf '%s\n' "${PROMPT_COMMAND[@]}" | tr ';' '\n' | grep -cx _omp_hook) == 1 ))   # exactly one hook, even after a reload
+# @check: [[ -s $BASH_REPO_CACHE/init/oh-my-posh.bash && $POSH_SESSION_ID =~ ^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$ ]] && ! grep -qF "$POSH_SESSION_ID" "$BASH_REPO_CACHE/init/oh-my-posh.bash"   # each shell gets its OWN session id, not the saved one
 
 # Oh My Posh allows you to use stunning themes in PowerShell, Git Bash, or WSL.
 # We are setting Oh My Posh specifically for bash only.
@@ -138,8 +139,22 @@ setup_oh_my_posh() {
         # EXACTLY `_omp_hook`, but zoxide merges it into "__zoxide_hook;_omp_hook" -- so every reload
         # added another copy and the prompt rendered once more per reload. Drop ours first.
         prompt_command_remove _omp_hook
-        # eval "$(oh-my-posh init bash)"
-        eval "$(oh-my-posh init bash --config "$THEME_LOCAL_PATH")"
+
+        # `oh-my-posh init` PRINTS its setup script. It's saved once in the startup cache
+        # (functions/startup-cache.sh) and read back from then on, so oh-my-posh isn't started just to
+        # print it. Re-generated when oh-my-posh is upgraded OR the theme file changes (the theme file
+        # is passed as a watched input, before the --).
+        if startup_cache init/oh-my-posh.bash "$THEME_LOCAL_PATH" -- oh-my-posh init bash --config "$THEME_LOCAL_PATH"; then
+            # shellcheck disable=SC1090
+            source "$REPLY"
+            # The saved script hard-codes the POSH_SESSION_ID of the run that produced it, but each shell
+            # must have its own (a fresh `oh-my-posh init` always made a new one). So make one here: a
+            # random UUID v4 built from $RANDOM -- builtins only (MSYS has no /proc/sys/kernel/random/uuid).
+            printf -v POSH_SESSION_ID '%04x%04x-%04x-4%03x-%04x-%04x%04x%04x' \
+                "$RANDOM" "$RANDOM" "$RANDOM" "$((RANDOM & 0xfff))" "$(((RANDOM & 0x3fff) | 0x8000))" \
+                "$RANDOM" "$RANDOM" "$RANDOM"
+            export POSH_SESSION_ID
+        fi
         # eval "$(oh-my-posh init bash --config $THEME_REMOTE_PATH_URL)"
 
         # echo "Oh My Posh is using Remote URL. THEME_REMOTE_PATH_URL: $THEME_REMOTE_PATH_URL"
