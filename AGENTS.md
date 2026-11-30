@@ -33,7 +33,9 @@ Everything hinges on one env var, `$BASH_DIR`, and one entry-point script, `main
    ```
 
    `functions` must load before `aliases` because some aliases call functions defined there. After the sweep, `main.sh` also:
-   - `export PATH="$BASH_DIR/BASH_SCRIPTS:$PATH"` — makes every script in `BASH_SCRIPTS/` runnable by filename.
+   - `path_prepend "$BASH_DIR/BASH_SCRIPTS"` — makes every script in `BASH_SCRIPTS/` runnable by filename.
+
+   Every file is re-sourced on each reload, so anything that *accumulates* must be idempotent: add PATH entries only with `path_prepend` (`env/path.sh`), and call `prompt_command_remove <hook>` (`functions/prompt-command.sh`) before installing a `PROMPT_COMMAND` hook.
    - Sources `~/.bash_local` if present — gitignored, machine-specific overrides/secrets, never committed.
    - Sources `config/themes/oh-my-posh/setup_oh_my_posh.sh` directly (not part of the generic sweep) and warns if it's missing.
 

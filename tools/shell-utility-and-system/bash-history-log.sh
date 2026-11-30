@@ -3,6 +3,7 @@
 # @check: shopt -q histappend
 # @check: declare -F _bash_history_log > /dev/null
 # @check: [[ ${PROMPT_COMMAND[*]} == *_bash_history_log* ]]
+# @check: (( $(printf '%s\n' "${PROMPT_COMMAND[@]}" | grep -cx -e _bash_history_log -e 'history -a') == 2 ))   # one of each, even after a reload
 
 # Fixes bash's native command history (it defaults to a 500-entry cap with no
 # append -- the last shell to exit overwrites everyone else's) and adds a
@@ -145,6 +146,10 @@ _bash_history_log() {
 # main.sh's load order: config -> env -> functions -> aliases -> completions
 # -> oh-my-posh theme -> tools). Array form requires bash 5.1+; Git Bash on
 # this repo ships 5.2+.
+# Reload safety: remove our two entries first, or every reload (src / r) appends
+# another copy of each and they all run on every prompt.
+prompt_command_remove _bash_history_log
+prompt_command_remove "history -a"
 PROMPT_COMMAND+=(_bash_history_log)
 # Flush $HISTFILE to disk after every command, not just on clean shell exit --
 # otherwise histappend only helps if every concurrent shell closes cleanly,

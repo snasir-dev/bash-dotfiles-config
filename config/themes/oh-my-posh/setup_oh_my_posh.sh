@@ -1,5 +1,9 @@
 #!/bin/bash
 
+# @requires: oh-my-posh
+# @check: declare -F _omp_hook > /dev/null
+# @check: (( $(printf '%s\n' "${PROMPT_COMMAND[@]}" | tr ';' '\n' | grep -cx _omp_hook) == 1 ))   # exactly one hook, even after a reload
+
 # Oh My Posh allows you to use stunning themes in PowerShell, Git Bash, or WSL.
 # We are setting Oh My Posh specifically for bash only.
 # Windows Installation Instructions: https://ohmyposh.dev/docs/installation/windows
@@ -112,13 +116,8 @@ install_oh_my_posh() {
 # Function to setup Oh My Posh in bash
 setup_oh_my_posh() {
     # --- Bash Shell Integration ---
-    # Add the oh-my-posh executable to our $PATH in bash so it properly recognizes the 'oh-my-posh' command. To verify oh-my-posh command is working run command 'oh-my-posh version'
-    # export PATH="$PATH:/c/Users/Syed/AppData/Local/Programs/oh-my-posh/bin"
-
-    if command -v oh-my-posh > /dev/null; then
-        OMP_BIN_DIR=$(dirname "$(command -v oh-my-posh)")
-        export PATH="$PATH:$OMP_BIN_DIR"
-    fi
+    # No PATH change needed: `command -v oh-my-posh` below only succeeds when its folder is ALREADY on
+    # PATH, so appending that folder again only ever added a duplicate entry (one more per reload).
 
     # Set Default Theme in Oh My Posh. Theme is specified when initializing the shell.
     # To view popular themes, go to: https://ohmyposh.dev/docs/themes#quick-term
@@ -135,6 +134,10 @@ setup_oh_my_posh() {
 
     # The 'command -v oh-my-posh &> /dev/null' checks if oh-my-posh command is installed
     if command -v oh-my-posh &> /dev/null; then
+        # Reload safety: oh-my-posh only skips re-installing its hook when it finds an element that is
+        # EXACTLY `_omp_hook`, but zoxide merges it into "__zoxide_hook;_omp_hook" -- so every reload
+        # added another copy and the prompt rendered once more per reload. Drop ours first.
+        prompt_command_remove _omp_hook
         # eval "$(oh-my-posh init bash)"
         eval "$(oh-my-posh init bash --config "$THEME_LOCAL_PATH")"
         # eval "$(oh-my-posh init bash --config $THEME_REMOTE_PATH_URL)"

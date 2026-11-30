@@ -38,7 +38,10 @@ source_sh_files() {
     local dir="$2"   # Directory path to search for .sh files
 
     # Define exclusion lists (filenames and directory names to skip)
-    local EXCLUDE_FILES=("") # filenames to exclude. This will exclude irrespective of the directory, unlike EXCLUDE_FILES_BY_DIR
+    # filenames to exclude. This will exclude irrespective of the directory, unlike EXCLUDE_FILES_BY_DIR
+    # setup_oh_my_posh.sh: sourced explicitly further down (after completions, where the prompt hook
+    # has to be installed) -- letting the config/ sweep pick it up too ran `oh-my-posh init` twice.
+    local EXCLUDE_FILES=("setup_oh_my_posh.sh")
     # local EXCLUDE_FILES=("aws.sh" "docker.sh")              # filenames to exclude
 
     local EXCLUDE_DIRS=("text-processing" "system") # DIRECTORY/FOLDER names to exclude (anywhere in path)
@@ -150,13 +153,9 @@ echo ""
 source_sh_files "completions" "$BASH_DIR/completions"
 echo ""
 
-# Add scripts directory to PATH
-# export makes the variable available to child processes
-# PATH is the system variable that defines where to look for executables
-# $HOME expands to our home directory
-# : is the path separator in PATH
-# $PATH appends the existing PATH value
-export PATH="$BASH_DIR/BASH_SCRIPTS:$PATH"
+# Add scripts directory to PATH (so every BASH_SCRIPTS/ script runs by filename).
+# path_prepend (env/path.sh) keeps exactly one copy on PATH, so a reload doesn't add it again.
+path_prepend "$BASH_DIR/BASH_SCRIPTS"
 
 # Source local machine-specific settings
 # These settings shouldn't be in version control
@@ -172,6 +171,9 @@ fi
 # Check if 'setup_oh_my_posh.sh' file exists. If it does, source it.
 SETUP_THEME_SCRIPT="$BASH_DIR/config/themes/oh-my-posh/setup_oh_my_posh.sh"
 if [ -f "$SETUP_THEME_SCRIPT" ]; then
+    # Same debug line source_sh_files prints, so verbose reloads still list this file -- and
+    # x-test-bash-repo.sh, which builds its file list from these lines, still runs its @check lines.
+    [[ $DEBUG == true ]] && printf "Sourcing [%s (%s/%s)]: %s\n" "Theme" "oh-my-posh" "setup_oh_my_posh.sh" "$SETUP_THEME_SCRIPT"
     source "$SETUP_THEME_SCRIPT"
 else
     # echo -e "⚠️ Warning: '$SETUP_THEME_SCRIPT' not found! Please check your installation.\n"

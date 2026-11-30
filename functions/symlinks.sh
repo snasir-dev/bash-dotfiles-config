@@ -5,7 +5,8 @@
 # SOURCE DEPENDENCIES
 # 1. Source the file containing your helper functions
 #    Make sure the path is correct relative to this script's location.
-source "$BASH_DIR/functions/filepaths.sh" # Used in create_symlink to get absolute path.
+#    Guarded: main.sh's functions/ sweep has normally loaded it already, so only source it when missing.
+declare -F get_absolute_path_unix > /dev/null || source "$BASH_DIR/functions/filepaths.sh" # Used in create_symlink to get absolute path.
 
 # Clean short command to create symlink
 # NOTE DEVELOPER MODE MUST BE ENABLED IN WINDOWS FOR NON-ADMIN USERS TO CREATE SYMLINKS

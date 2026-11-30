@@ -62,9 +62,7 @@ if command -v kubectl &> /dev/null; then
     # `source <(...)` immediately loads this script into the shell session.
     source <(kubectl completion bash)
 
-    # Create an alias `k` for the `kubectl` command.
-    # This makes it faster to type, as `k` will work the same as `kubectl`.
-    alias k=kubectl
+    # The `k` alias itself is defined in aliases/aliases.sh (KUBERNETES ALIASES).
 
     # Enable auto-completion for the `k` alias, so that 'k' behaves like 'kubectl' in terms of auto-completion.
     # `-o default` allows normal bash completion to apply if `kubectl`'s completion is not defined.

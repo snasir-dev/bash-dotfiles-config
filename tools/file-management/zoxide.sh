@@ -4,6 +4,7 @@
 # @check: declare -F z zi > /dev/null
 # @check: [[ $(alias cd) == "alias cd='z'" ]]
 # @check: [[ -n $_ZO_FZF_OPTS ]]
+# @check: (( $(printf '%s\n' "${PROMPT_COMMAND[@]}" | tr ';' '\n' | grep -cx __zoxide_hook) == 1 ))   # exactly one hook, even after a reload
 
 # zoxide: Better (cd) replacement. Smarter cd. It remembers which directories you use most frequently, so you can "jump" to them in just a few keystrokes.
 # Github: https://github.com/ajeetdsouza/zoxide
@@ -37,6 +38,10 @@
 # https://github.com/ajeetdsouza/zoxide?tab=readme-ov-file#flags
 # Adding --cmd cd to replace and override the cd command with zoxide.
 # IMPORTANT - using '--cmd cd' will no longer allow us to use 'z' command. Instead we will use 'cd' and for launching zoxide interactive mode do 'cdi' instead of 'zi'.
+# Reload safety: zoxide only checks PROMPT_COMMAND's FIRST element for its hook, and on a reload
+# oh-my-posh has just put `_omp_hook` there -- so zoxide added itself again on every reload.
+# Drop ours first so the eval below installs exactly one copy.
+prompt_command_remove __zoxide_hook
 eval "$(zoxide init bash)"
 # eval "$(zoxide init bash --cmd cd)"  # uncomment this line and comment the above line to override 'cd' command with zoxide.
 # OVERRIDE 'cd' ALIASES Following allows us to use both 'z' and 'cd' commands easily.

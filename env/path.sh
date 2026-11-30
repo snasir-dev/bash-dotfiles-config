@@ -1,5 +1,35 @@
 #!/bin/bash
 
+# @check: declare -F path_prepend > /dev/null
+# @check: PATH="/a:/x:/b:/x:/x"; path_prepend /x; [[ $PATH == "/x:/a:/b" ]]   # an already-duplicated PATH ends up with exactly one copy, at the front
+# @check: [[ ":$PATH:" == *":$BASH_DIR/BASH_SCRIPTS:"* && ":$PATH:" == *":$QUICKLOOK_UNIX_PATH:"* ]]
+# @check: [[ -z $(tr ':' '\n' <<< "$PATH" | grep -Fx -e "$BASH_DIR/BASH_SCRIPTS" -e "$QUICKLOOK_UNIX_PATH" | sort | uniq -d) ]]   # reload must not duplicate them
+
+# ======================================================================
+# path_prepend <dir> - THE way every file in this repo adds to PATH
+# ======================================================================
+# Removes EVERY existing copy of <dir> from PATH, then puts one copy at the FRONT -- so afterwards
+# PATH holds <dir> exactly once, no matter how many copies it started with.
+# Why: every file here is re-sourced on each reload (src / r / reload), so a plain
+# `export PATH="<dir>:$PATH"` added one MORE copy of <dir> per reload, and PATH kept growing.
+# Why "remove, then add" and not just "skip if present": a shell also INHERITS PATH from whatever
+# started it -- a terminal reloaded before this fix, or VS Code/Warp launched from one -- and those
+# old copies would otherwise stay forever. Removing them makes the first reload clean it all up.
+# How the match works: ":$PATH:" wraps PATH in colons, so ":<dir>:" only matches a WHOLE entry (it
+# can't mistake /x/tools-extra for /x/tools), including the first and last entries. The quoted
+# pattern means <dir> is matched literally. Builtins only -- no subshells, so no startup cost.
+# Defined here because env/ is sourced before functions/, aliases/, tools/ and main.sh's own PATH line.
+path_prepend() {
+    local dir="$1" rest=":$PATH:"
+    [[ -n $dir ]] || return 0
+    while [[ $rest == *":$dir:"* ]]; do
+        rest="${rest/":$dir:"/:}" # cut one copy (the colon on each side collapses into one)
+    done
+    rest="${rest#:}"
+    rest="${rest%:}"
+    export PATH="$dir${rest:+:$rest}"
+}
+
 # ======================================================================
 # WINDOWS .EXE PROGRAMS TO ADD TO PATH - ADD PROGRAMS TO PATH
 # ======================================================================
@@ -26,7 +56,7 @@
 # $LOCALAPPDATA = C:\Users\Syed\AppData\Local
 # Quicklook is installed in C:\Users\Syed\AppData\Local\Programs\QuickLook
 QUICKLOOK_UNIX_PATH=$(cygpath -u "$LOCALAPPDATA/Programs/QuickLook")
-export PATH="$QUICKLOOK_UNIX_PATH:$PATH"
+path_prepend "$QUICKLOOK_UNIX_PATH"
 
 # # Can also easily do $LOCALAPPDATA/Programs/QuickLook:$PATH
 # # The shell is smart enough to correctly interpret the "mixed-style" path that results. It understands that $LOCALAPPDATA contains a Windows path (C:\Users\Syed\AppData\Local) and can correctly combine it with the Unix-style forward slash (/) you use for the rest of the path

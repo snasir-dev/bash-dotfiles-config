@@ -8,56 +8,11 @@
 # Configuration for the .NET CLI ecosystem
 
 # --- ENVIRONMENT VARIABLES ---
-# Ensure the .NET tools are on the PATH.
-# This is a best practice to avoid adding to PATH multiple times.
-# --- ENVIRONMENT VARIABLES ---
-# This block safely adds the .NET global tools directory to the PATH.
-# It only runs if the directory exists and only adds the path if it's not already present.
+# Put the .NET global tools folder (where `dotnet tool install -g` puts tools) on PATH, if it exists.
+# path_prepend (env/path.sh) keeps exactly one copy on PATH, however often this file is re-sourced --
+# this file used to carry its own "already on PATH?" case-statement block, twice.
 if [ -d "$HOME/.dotnet/tools" ]; then
-    # Check the PATH variable to see if the tools directory is already in it.
-    # We wrap PATH in colons to ensure we match the exact path, not a substring.
-    # For example, if PATH contains "/usr/bin:/home/user/.dotnet/tools-extra",
-    # we don't want it to mistakenly match ".dotnet/tools".
-    case ":$PATH:" in
-        # If the exact path is already in PATH, do nothing.
-        # This pattern means: if ":$PATH:" contains ":$HOME/.dotnet/tools:" anywhere in the string
-        # The * is a wildcard meaning "anything before or after"
-        # So "*:$HOME/.dotnet/tools:*" matches if the tools path appears anywhere in PATH
-        *":$HOME/.dotnet/tools:"*)
-            # This double semicolon ';;' ends the match case.
-            # Since the tools path is already in PATH, we do nothing.
-            ;;
-        # If the path is not found, prepend it to the PATH variable.
-        # This ensures .NET global tools can be run from the command line.
-        # This is the "default" catch-all case: if the previous case didn't match
-        # The * alone matches anything — so this block runs if the tools path was NOT found in PATH
-        *)
-            # We prepend the tools path to PATH so that .NET CLI tools installed globally will be usable
-            export PATH="$HOME/.dotnet/tools:$PATH"
-
-            # End of this case clause
-            ;;
-    esac
-fi
-
-# Check if the directory "$HOME/.dotnet/tools" exists.
-# This is where global .NET tools are installed by default.
-if [ -d "$HOME/.dotnet/tools" ]; then
-
-    # Check if the PATH environment variable already includes the tools path.
-    # We add colons before and after PATH to prevent partial matches.
-    case ":$PATH:" in
-
-        # If the exact path is already in PATH, do nothing.
-        *":$HOME/.dotnet/tools:"*) ;;
-
-        # If the path is not found, prepend it to the PATH variable.
-        # This ensures .NET global tools can be run from the command line.
-        *)
-            export PATH="$HOME/.dotnet/tools:$PATH"
-            ;;
-    esac
-
+    path_prepend "$HOME/.dotnet/tools"
 fi
 
 # --- FUNCTIONS ---
