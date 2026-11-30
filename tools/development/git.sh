@@ -1,4 +1,10 @@
 #!/bin/bash
+
+# @requires: git
+# @check: declare -F git_fsck commit_msg > /dev/null
+# @check: [[ $(alias gs) == "alias gs='git status'" ]]
+# @check: git --version > /dev/null
+
 # GIT CONFIGURATION
 # Check Git Config:
 # git config --edit (--local/--global/--system)
@@ -22,6 +28,7 @@ alias gl="git log --oneline --graph --decorate --all" # can add additional comma
 alias gfsck="git_fsck"
 
 # Go to the root of the current git repo
+# shellcheck disable=SC2139
 alias {groot,gtop}='cd "$(git rev-parse --show-toplevel 2>/dev/null || echo .)"'
 
 # Alias for LazyGit - A TERMINAL USER INTERFACE for GIT

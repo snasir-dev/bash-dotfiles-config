@@ -1,6 +1,29 @@
 #!/bin/bash
 
+# @requires:
+# @check:
+
+# <tool> - one-line description.
+# Github: <url>
+
+# ==================================================================================================
+# HOW TO RUN THE TESTS:   type  x   and pick  x-test-bash-repo.sh        (takes about 15 seconds)
+#                         or just type its name:  x-test-bash-repo.sh     (it is on PATH)
 #
+# HOW IT WORKS: it starts a fresh shell on this repo, loads everything the way a new terminal does
+# (and a second time, like `reload`), then runs the check lines at the top of every tool file.
+# So you find out whether this tool still works after any change or refactor, without testing
+# each tool by hand. A tool that isn't installed on the machine is skipped, never failed.
+# ==================================================================================================
+
+# What the two lines at the top mean:
+#   - @requires = binaries this file needs (space-separated). If one is missing, the file is SKIPPED, not failed.
+#   - @check    = one bash command that must exit 0 once everything is loaded. Repeat the line for more.
+#                 Keep it read-only, fast and offline.
+#                 e.g.  # @check: declare -F my_function > /dev/null
+#                       # @check: [[ $(alias xx) == "alias xx='thing'" ]]
+#                       # @check: mytool --version > /dev/null
+# Fill in the two lines at the top, then delete this whole note.
 
 # --- ENVIRONMENT VARIABLES ---
 

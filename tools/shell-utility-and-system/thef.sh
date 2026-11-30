@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# @requires: thefuck
+# @check: type fix oops why > /dev/null
+
 # --- ENVIRONMENT VARIABLES ---
 
 # --- FUNCTIONS ---

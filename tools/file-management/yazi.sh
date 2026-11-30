@@ -1,5 +1,11 @@
 #!/bin/bash
 
+# @requires: yazi
+# @check: declare -F y yap yazi_create_config yazi_install_plugins > /dev/null
+# @check: [[ $(alias yazi) == "alias yazi='y'" ]]
+# @check: [[ $YAZI_CONFIG_HOME == "$HOME/.config/yazi" ]]
+# @check: ! declare -f y | grep -qE '^ +y '   # y() must never call itself: on re-source, `alias yazi='y'` can rewrite y()'s body (see the guard comments below)
+
 # ============================================
 # yazi - terminal file manager written in Rust, based on non-blocking async I/O. It aims to provide an efficient, user-friendly, and customizable file management experience.
 # Github: https://github.com/sxyazi/yazi
@@ -42,6 +48,7 @@ function y() {
     # command position so the alias below can never be expanded into this body. Do not remove.
     command yazi "$@" --cwd-file="$tmp"
     IFS= read -r -d '' cwd < "$tmp"
+    # shellcheck disable=SC2164  # this cd is y()'s last command, so its failure already becomes y()'s exit status
     [ -n "$cwd" ] && [ "$cwd" != "$PWD" ] && builtin cd -- "$cwd"
 }
 

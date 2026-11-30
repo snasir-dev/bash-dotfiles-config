@@ -1,5 +1,10 @@
 #!/bin/bash
 
+# @requires: fd
+# @check: declare -F fdhelp fdpatterns > /dev/null
+# @check: alias fdi > /dev/null
+# @check: fd --version > /dev/null
+
 # fd is used for Finding files and directories. What is fd? A modern alternative to 'find' command, it is faster, has more user-friendly syntax and sensible defaults (IMPORTANT: it respects .gitignore by default).
 
 # --- ENVIRONMENT VARIABLES ---

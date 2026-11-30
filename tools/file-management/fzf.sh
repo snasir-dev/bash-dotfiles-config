@@ -1,5 +1,10 @@
 #!/bin/bash
 
+# @requires: fzf fd
+# @check: declare -F _fzf_compgen_path _fzf_compgen_dir _fzf_comprun > /dev/null
+# @check: [[ -n $FZF_DEFAULT_OPTS && -n $FZF_CTRL_T_COMMAND ]]
+# @check: fzf --version > /dev/null
+
 #=======================================
 # FZF - Setup a CUSTOM THEME for fzf
 #=======================================

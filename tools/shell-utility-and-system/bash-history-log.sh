@@ -1,5 +1,9 @@
 #!/bin/bash
 
+# @check: shopt -q histappend
+# @check: declare -F _bash_history_log > /dev/null
+# @check: [[ ${PROMPT_COMMAND[*]} == *_bash_history_log* ]]
+
 # Fixes bash's native command history (it defaults to a 500-entry cap with no
 # append -- the last shell to exit overwrites everyone else's) and adds a
 # lightweight capture hook that logs every command you run -- with a real

@@ -1,5 +1,10 @@
 #!/bin/bash
 
+# @requires: dotnet
+# @check: alias dnb dnr dnt > /dev/null
+# @check: declare -F _dotnet_bash_complete > /dev/null
+# @check: complete -p dotnet > /dev/null
+
 # Configuration for the .NET CLI ecosystem
 
 # --- ENVIRONMENT VARIABLES ---

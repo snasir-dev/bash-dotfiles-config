@@ -1,5 +1,9 @@
 #!/bin/bash
 
+# @requires: claude
+# @check: declare -F claude > /dev/null
+# @check: alias cc ccdefault > /dev/null
+
 # Claude Code - Anthropic's official CLI coding agent.
 # Official Docs: https://docs.claude.com/en/docs/claude-code
 # Setup / install docs: https://docs.claude.com/en/docs/claude-code/setup

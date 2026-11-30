@@ -47,6 +47,7 @@ _bash_selector_display_path() {
     if [[ -n "$BASH_DIR" && "$shortened" == "$BASH_DIR"/* ]]; then
         shortened="${shortened#"$BASH_DIR"/}"
     elif [[ -n "$HOME" && "$shortened" == "$HOME"/* ]]; then
+        # shellcheck disable=SC2088  # a literal "~/" is wanted here: this string is only displayed, never used as a path
         shortened="~/${shortened#"$HOME"/}"
     fi
     [[ "$kind" == "functions" ]] && shortened="$shortened:$line"

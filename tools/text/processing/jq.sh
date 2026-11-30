@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# @requires: jq
+# @check: jq -e '.a == 1' <<< '{"a":1}' > /dev/null
+
 # TODO - IMPLEMENT THIS
 
 # jq - Command-line JSON processor - Filters/processes JSON data.

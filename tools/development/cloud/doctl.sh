@@ -1,5 +1,9 @@
 #!/bin/bash
 
+# @requires: doctl
+# @check: declare -F _doctl_lazy_complete > /dev/null
+# @check: complete -p doctl > /dev/null
+
 # doctl - DigitalOcean's official CLI (Droplets, Kubernetes/DOKS, Apps, Container Registry, ...).
 # Github: https://github.com/digitalocean/doctl
 # Docs:   https://docs.digitalocean.com/reference/doctl/

@@ -55,6 +55,7 @@ popd_at_index() {
     if [[ -z "$index" ]]; then
         # Perform standard popd action if stack is not empty
         if dirs | grep -q .; then # Check if directory stack is not empty (grep for any line)
+            # shellcheck disable=SC2164  # emptiness was just checked above; a failure here is already silenced on purpose
             popd 2> /dev/null # Standard popd - pop top and cd. Suppress stderr in case stack becomes empty.
             echo "Performed standard popd (top of stack)."
             dirs -v # Optional: Show updated stack
@@ -76,7 +77,8 @@ popd_at_index() {
         # Get the directory stack and extract the path at the specified index
         # local path=$(dirs -v | awk -v idx="$index" '$1 == idx {print $2}')
         # Get the directory stack and extract the path at the specified index
-        local path_with_tilde=$(dirs -v | awk -v idx="$index" '$1 == idx {print $2}')
+        local path_with_tilde
+        path_with_tilde=$(dirs -v | awk -v idx="$index" '$1 == idx {print $2}')
 
         # Replace ~ with $HOME in the path
         local path="${path_with_tilde/#\~/$HOME}"
@@ -100,6 +102,7 @@ popd_at_index() {
 
         # Remove the directory at the specified index from the stack using popd +index
         # TODO: fix an issue where it is not properly removing the correct index from the stack.
+        # shellcheck disable=SC2164  # failure is deliberately ignored (stderr suppressed); see the TODO above
         popd "+$index" 2> /dev/null # Suppress stderr
 
         # Show the updated directory stack
@@ -208,10 +211,10 @@ j() {
     # in an associative array.
     # We check for the original case first.
     if [[ -v "j_path_mappings[$search_term_orig]" ]]; then
-        cd "${j_path_mappings[$search_term_orig]}"
+        cd "${j_path_mappings[$search_term_orig]}" || return
     # If the original case fails, we check for the lowercase version.
     elif [[ -v "j_path_mappings[$search_term_lower]" ]]; then
-        cd "${j_path_mappings[$search_term_lower]}"
+        cd "${j_path_mappings[$search_term_lower]}" || return
     # If neither key exists, inform the user and exit.
     else
         echo "❌ Error: Directory '$search_term_orig' not found in your current path."
@@ -274,7 +277,7 @@ _j_tab_complete() {
     #   Since our map contains both "Documents" and "documents", both are included in this list.
     # - `-- "$cur"`: This tells `compgen` to only suggest words from the list that start
     #   with the current word under the cursor.
-    COMPREPLY=($(compgen -W "${!j_path_mappings[*]}" -- "$cur"))
+    mapfile -t COMPREPLY < <(compgen -W "${!j_path_mappings[*]}" -- "$cur")
 }
 
 # Register the completion function to work with the 'j' command.

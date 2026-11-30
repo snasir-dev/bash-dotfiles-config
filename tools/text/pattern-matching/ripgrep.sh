@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# @requires: rg
+# @check: rg --version > /dev/null
+
 # ripgrep (rg): Much faster and better alternative to grep. ripgrep recursively searches your current directory for a regex pattern while respecting your .gitignore.
 
 # RESOURCES:

@@ -1,5 +1,9 @@
 #!/bin/bash
 
+# @requires: eza
+# @check: [[ $(alias ls) == "alias ls='eza "* ]]
+# @check: eza --version > /dev/null
+
 # eza OFFICIAL GITHUB: https://github.com/eza-community/eza
 # eza (better 'ls'): It lists files and directories with more features and better defaults than the traditional 'ls' command. It uses colors to distinguish file types and metadata. It knows about symlinks, extended attributes, and Git. And it’s small, fast, and just one single binary.
 

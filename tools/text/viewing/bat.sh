@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# @requires: bat
+# @check: bat --version > /dev/null
+
 # Official Github: https://github.com/sharkdp/bat
 
 # BAT is a better version of 'cat' command with syntax highlighting, line numbers, git integration, and themes customization.

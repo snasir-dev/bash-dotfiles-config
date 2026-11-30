@@ -1,5 +1,10 @@
 #!/bin/bash
 
+# @requires: zoxide
+# @check: declare -F z zi > /dev/null
+# @check: [[ $(alias cd) == "alias cd='z'" ]]
+# @check: [[ -n $_ZO_FZF_OPTS ]]
+
 # zoxide: Better (cd) replacement. Smarter cd. It remembers which directories you use most frequently, so you can "jump" to them in just a few keystrokes.
 # Github: https://github.com/ajeetdsouza/zoxide
 

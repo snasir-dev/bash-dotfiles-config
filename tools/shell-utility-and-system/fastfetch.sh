@@ -1,5 +1,9 @@
 #!/bin/bash
 
+# @requires: fastfetch
+# @check: alias ff > /dev/null
+# @check: fastfetch --version > /dev/null
+
 # Used to display System Information quickly. Faster and better maintained than Neofetch
 # Github: https://github.com/fastfetch-cli/fastfetch
 

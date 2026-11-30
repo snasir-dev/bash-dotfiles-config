@@ -9,8 +9,10 @@ A modular Bash dotfiles/configuration repo for **Windows Git Bash** (not Linux/W
 
 ## Common commands
 
-There is no build step, package manager, or test suite. "Running" this project means sourcing it into a live shell.
+There is no build step or package manager. "Running" this project means sourcing it into a live shell.
 
+- **Verify the whole repo**: `x-test-bash-repo.sh` (~15 s; `--static` for just syntax + shellcheck). Run it after any change or refactor. It starts a fresh shell on this repo's own files and checks: clean load, clean reload, startup time, every `cd` alias target exists, and each sourced file's check lines. Exit code 1 = a FAIL; a missing tool is a SKIP, not a FAIL.
+  - Check lines are column-0 comments at the top of any sourced file (zero startup cost): `# @requires: bin ...` and `# @check: <bash that must exit 0>`. **New tool files must carry them** — see `tools/_placeholder/template`. A bug that only shows when a function is *called* (not when sourced) needs its own `@check`; see `tools/file-management/yazi.sh`.
 - **Reload the shell after any change**: `src` / `reload` / `refresh` / `r` / `R` (all aliases for `reload_shell`, defined in `aliases/aliases.sh`) — re-sources `~/.bashrc`, which re-runs the whole bootstrap chain below. This is the primary way to verify a change works.
   - `reload_shell` defaults to verbose (`DEBUG=true`), printing a `Sourcing [label (folder/file)]: path` line for every file loaded. Pass `false` / `-s` / `--silent` / `-q` / `--quiet` to silence it: `reload_shell -s`.
 - **First-time install on a machine**: `./setup_bash.sh` from the repo root — backs up any existing `~/.bashrc`/`~/.bash_profile` to a timestamped folder, symlinks them to this repo's `config/setup/` copies, and creates `~/.bash_local` if missing.

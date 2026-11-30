@@ -191,3 +191,9 @@ if command -v fastfetch > /dev/null 2>&1; then
     fastfetch
     echo ""
 fi
+
+# Reminder (verbose mode only, so `reload -s` stays silent): how to check that everything still works.
+# \e[2m = dim, \e[0m = reset. The script lives in BASH_SCRIPTS/, so it is on PATH and shows up in the `x` picker.
+if [[ $DEBUG == true ]]; then
+    printf '\e[2mTo check everything still works, run x and pick x-test-bash-repo.sh (or just type its name). It takes ~15 s and checks syntax + shellcheck, clean load and reload, cd aliases, and each tool.\e[0m\n'
+fi
