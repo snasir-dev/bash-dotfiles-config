@@ -1,8 +1,9 @@
 #!/bin/bash
 
 # @requires: doctl
-# @check: [[ $(complete -p doctl) == *_lazy_complete_load* ]]
-# @check: _lazy_complete_load doctl; (( $? == 124 )) && [[ $(complete -p doctl) != *_lazy_complete_load* ]]   # first TAB loads doctl's real completion (doctl() wrapper and all)
+# @check: completion_is_lazy doctl
+# @check: completion_loads_on_first_tab doctl
+#   ^ named checks: see "CHECK HELPERS" in BASH_SCRIPTS/x-test-all-bash-repo.sh, or run  x-test-all-bash-repo.sh --helpers
 
 # doctl - DigitalOcean's official CLI (Droplets, Kubernetes/DOKS, Apps, Container Registry, ...).
 # Github: https://github.com/digitalocean/doctl

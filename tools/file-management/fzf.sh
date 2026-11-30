@@ -4,7 +4,9 @@
 # @check: declare -F _fzf_compgen_path _fzf_compgen_dir _fzf_comprun > /dev/null
 # @check: [[ -n $FZF_DEFAULT_OPTS && -n $FZF_CTRL_T_COMMAND ]]
 # @check: fzf --version > /dev/null
-# @check: [[ -s $BASH_REPO_CACHE/init/fzf.bash ]] && declare -F fzf-file-widget __fzf_cd__ > /dev/null   # key bindings loaded from the startup cache
+# @check: in_startup_cache init/fzf.bash
+# @check: declare -F fzf-file-widget __fzf_cd__ > /dev/null
+#   ^ named checks: see "CHECK HELPERS" in BASH_SCRIPTS/x-test-all-bash-repo.sh, or run  x-test-all-bash-repo.sh --helpers
 
 #=======================================
 # FZF - Setup a CUSTOM THEME for fzf

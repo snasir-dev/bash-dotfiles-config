@@ -2,7 +2,8 @@
 
 # @requires: bat
 # @check: bat --version > /dev/null
-# @check: _lazy_complete_load bat; (( $? == 124 )) && [[ $(complete -p bat) != *_lazy_complete_load* ]]   # first TAB swaps the placeholder for bat's real completion
+# @check: completion_loads_on_first_tab bat
+#   ^ named checks: see "CHECK HELPERS" in BASH_SCRIPTS/x-test-all-bash-repo.sh, or run  x-test-all-bash-repo.sh --helpers
 
 # Official Github: https://github.com/sharkdp/bat
 

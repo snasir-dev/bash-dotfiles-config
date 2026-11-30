@@ -4,7 +4,8 @@
 # @check: declare -F fdhelp fdpatterns > /dev/null
 # @check: alias fdi > /dev/null
 # @check: fd --version > /dev/null
-# @check: _lazy_complete_load fd; (( $? == 124 )) && [[ $(complete -p fd) != *_lazy_complete_load* ]]   # first TAB swaps the placeholder for fd's real completion
+# @check: completion_loads_on_first_tab fd
+#   ^ named checks: see "CHECK HELPERS" in BASH_SCRIPTS/x-test-all-bash-repo.sh, or run  x-test-all-bash-repo.sh --helpers
 
 # fd is used for Finding files and directories. What is fd? A modern alternative to 'find' command, it is faster, has more user-friendly syntax and sensible defaults (IMPORTANT: it respects .gitignore by default).
 

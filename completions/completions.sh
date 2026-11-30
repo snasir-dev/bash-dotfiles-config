@@ -1,8 +1,9 @@
 #!/bin/bash
 
-# @check: [[ $(complete -p kubectl k gh 2>&1) == *"_lazy_complete_load kubectl"*"_lazy_complete_load k"*"_lazy_complete_load gh"* ]]   # placeholders only: nothing generated at startup
-# @check: ! type -P kubectl > /dev/null || { _lazy_complete_load k; (( $? == 124 )) && [[ $(complete -p kubectl) == *__start_kubectl* && $(complete -p k) == "complete -o default -F __start_kubectl k" ]]; }   # first TAB on `k` loads kubectl's real completion for both names
-# @check: ! type -P gh > /dev/null || { _lazy_complete_load gh; [[ $(complete -p gh) == *__start_gh* ]]; }
+# @check: completion_is_lazy kubectl k minikube docker helm argocd gh
+# @check: completion_loads_on_first_tab kubectl --alias k
+# @check: completion_loads_on_first_tab gh
+#   ^ named checks: see "CHECK HELPERS" in BASH_SCRIPTS/x-test-all-bash-repo.sh, or run  x-test-all-bash-repo.sh --helpers
 
 #==========================================
 # BASH GENERAL AUTO COMPLETION SCRIPTS    #

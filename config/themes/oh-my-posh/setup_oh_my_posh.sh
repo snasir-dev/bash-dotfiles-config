@@ -2,8 +2,10 @@
 
 # @requires: oh-my-posh
 # @check: declare -F _omp_hook > /dev/null
-# @check: (( $(printf '%s\n' "${PROMPT_COMMAND[@]}" | tr ';' '\n' | grep -cx _omp_hook) == 1 ))   # exactly one hook, even after a reload
-# @check: [[ -s $BASH_REPO_CACHE/init/oh-my-posh.bash && $POSH_SESSION_ID =~ ^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$ ]] && ! grep -qF "$POSH_SESSION_ID" "$BASH_REPO_CACHE/init/oh-my-posh.bash"   # each shell gets its OWN session id, not the saved one
+# @check: prompt_hook_installed_once _omp_hook
+# @check: in_startup_cache init/oh-my-posh.bash
+# @check: posh_session_id_is_fresh
+#   ^ named checks: see "CHECK HELPERS" in BASH_SCRIPTS/x-test-all-bash-repo.sh, or run  x-test-all-bash-repo.sh --helpers
 
 # Oh My Posh allows you to use stunning themes in PowerShell, Git Bash, or WSL.
 # We are setting Oh My Posh specifically for bash only.

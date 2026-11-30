@@ -7,8 +7,8 @@
 # Github: <url>
 
 # ==================================================================================================
-# HOW TO RUN THE TESTS:   type  x   and pick  x-test-bash-repo.sh        (takes about 15 seconds)
-#                         or just type its name:  x-test-bash-repo.sh     (it is on PATH)
+# HOW TO RUN THE TESTS:   type  x   and pick  x-test-all-bash-repo.sh        (takes about 15 seconds)
+#                         or just type its name:  x-test-all-bash-repo.sh     (it is on PATH)
 #
 # HOW IT WORKS: it starts a fresh shell on this repo, loads everything the way a new terminal does
 # (and a second time, like `reload`), then runs the check lines at the top of every tool file.
@@ -23,6 +23,18 @@
 #                 e.g.  # @check: declare -F my_function > /dev/null
 #                       # @check: [[ $(alias xx) == "alias xx='thing'" ]]
 #                       # @check: mytool --version > /dev/null
+#
+# Keep each @check ONE short statement. If a check needs more than one step (&&, ;, $?), use a NAMED
+# check instead -- small functions that only exist while the test runs, each named as the statement
+# it checks:
+#       # @check: completion_loads_on_first_tab mytool     first TAB gives mytool its real completion
+#       # @check: in_startup_cache init/mytool.bash         mytool's setup is read from the cache
+#       # @check: prompt_hook_installed_once _mytool_hook   the hook is installed exactly once
+#       # @check: on_path_once "$HOME/mytool/bin"           the folder is on PATH exactly once
+# Where they live and what each one checks:  BASH_SCRIPTS/x-test-all-bash-repo.sh, section "CHECK HELPERS"
+#                         or list them all:  x-test-all-bash-repo.sh --helpers
+# Need a new kind of check? Add it to that section, named as the statement it checks.
+#
 # Fill in the two lines at the top, then delete this whole note.
 
 # --- ENVIRONMENT VARIABLES ---
