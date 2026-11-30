@@ -4,7 +4,9 @@
 # @check: declare -F z zi > /dev/null
 # @check: [[ $(alias cd) == "alias cd='z'" ]]
 # @check: [[ -n $_ZO_FZF_OPTS ]]
-# @check: (( $(printf '%s\n' "${PROMPT_COMMAND[@]}" | tr ';' '\n' | grep -cx __zoxide_hook) == 1 ))   # exactly one hook, even after a reload
+# @check: prompt_hook_installed_once __zoxide_hook
+# @check: in_startup_cache init/zoxide.bash
+#   ^ named checks: see "CHECK HELPERS" in BASH_SCRIPTS/x-test-bash-repo.sh, or run  x-test-bash-repo.sh --helpers
 
 # zoxide: Better (cd) replacement. Smarter cd. It remembers which directories you use most frequently, so you can "jump" to them in just a few keystrokes.
 # Github: https://github.com/ajeetdsouza/zoxide

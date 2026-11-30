@@ -1,10 +1,10 @@
 #!/bin/bash
 
 # @check: declare -F path_prepend > /dev/null
-# @check: PATH="/a:/x:/b:/x:/x"; path_prepend /x; [[ $PATH == "/x:/a:/b" ]]   # an already-duplicated PATH ends up with exactly one copy, at the front
-# @check: [[ ":$PATH:" == *":$BASH_DIR/BASH_SCRIPTS:"* && ":$PATH:" == *":$QUICKLOOK_UNIX_PATH:"* ]]
-# @check: [[ -z $(tr ':' '\n' <<< "$PATH" | grep -Fx -e "$BASH_DIR/BASH_SCRIPTS" -e "$QUICKLOOK_UNIX_PATH" | sort | uniq -d) ]]   # reload must not duplicate them
+# @check: path_prepend_keeps_one_copy_at_front
+# @check: on_path_once "$BASH_DIR/BASH_SCRIPTS" "$QUICKLOOK_UNIX_PATH"
 # @check: [[ $QUICKLOOK_UNIX_PATH == "$(cygpath -u "$LOCALAPPDATA/Programs/QuickLook")" ]]   # the pure-bash conversion matches cygpath
+#   ^ named checks: see "CHECK HELPERS" in BASH_SCRIPTS/x-test-bash-repo.sh, or run  x-test-bash-repo.sh --helpers
 
 # ======================================================================
 # path_prepend <dir> - THE way every file in this repo adds to PATH

@@ -1,7 +1,8 @@
 #!/bin/bash
 
 # @check: declare -F prompt_command_remove > /dev/null
-# @check: PROMPT_COMMAND=("a;x" x "x;b" "history -a" "c;history -a;d" "xx;x;x"); prompt_command_remove x; prompt_command_remove "history -a"; [[ $(declare -p PROMPT_COMMAND) == 'declare -a PROMPT_COMMAND=([0]="a" [1]="b" [2]="c;d" [3]="xx")' ]]
+# @check: prompt_command_remove_keeps_other_hooks
+#   ^ named checks: see "CHECK HELPERS" in BASH_SCRIPTS/x-test-bash-repo.sh, or run  x-test-bash-repo.sh --helpers
 
 # ======= PROMPT_COMMAND HELPERS =======
 

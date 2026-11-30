@@ -2,7 +2,8 @@
 
 # @requires: thefuck
 # @check: type fix oops why > /dev/null
-# @check: [[ -s $BASH_REPO_CACHE/init/thefuck-fix.bash && -s $BASH_REPO_CACHE/init/thefuck-why.bash ]]   # served from the startup cache
+# @check: in_startup_cache init/thefuck-fix.bash init/thefuck-oops.bash init/thefuck-why.bash
+#   ^ named checks: see "CHECK HELPERS" in BASH_SCRIPTS/x-test-bash-repo.sh, or run  x-test-bash-repo.sh --helpers
 
 # --- ENVIRONMENT VARIABLES ---
 

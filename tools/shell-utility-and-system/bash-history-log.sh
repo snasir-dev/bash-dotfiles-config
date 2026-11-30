@@ -2,8 +2,8 @@
 
 # @check: shopt -q histappend
 # @check: declare -F _bash_history_log > /dev/null
-# @check: [[ ${PROMPT_COMMAND[*]} == *_bash_history_log* ]]
-# @check: (( $(printf '%s\n' "${PROMPT_COMMAND[@]}" | grep -cx -e _bash_history_log -e 'history -a') == 2 ))   # one of each, even after a reload
+# @check: prompt_hook_installed_once _bash_history_log "history -a"
+#   ^ named checks: see "CHECK HELPERS" in BASH_SCRIPTS/x-test-bash-repo.sh, or run  x-test-bash-repo.sh --helpers
 
 # Fixes bash's native command history (it defaults to a 500-entry cap with no
 # append -- the last shell to exit overwrites everyone else's) and adds a

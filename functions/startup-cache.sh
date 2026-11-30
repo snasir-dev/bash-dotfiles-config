@@ -1,10 +1,11 @@
 #!/bin/bash
 
 # @check: declare -F startup_cache lazy_complete _lazy_complete_load > /dev/null
-# @check: [[ -n $BASH_REPO_CACHE && -d $BASH_REPO_CACHE/init ]]
-# @check: BASH_REPO_CACHE=$PWD/c; startup_cache t/u -- uname -s && a=$REPLY && [[ -s $a ]] && startup_cache t/u -- uname -s && [[ $REPLY == "$a" ]] && IFS= read -r k < "$a" && [[ $k == "# key: "*" | uname -s | bash $BASH_VERSION" ]]   # miss writes the file + key line, hit returns the same file
-# @check: BASH_REPO_CACHE=$PWD/c; startup_cache t/u -- uname -s && startup_cache t/u -- uname -m && IFS= read -r k < "$REPLY" && [[ $k == *"| uname -m |"* ]]   # calling the tool differently regenerates it
-# @check: BASH_REPO_CACHE=$PWD/c; ! startup_cache t/x -- no-such-tool-xyz && [[ -z $REPLY && ! -e $PWD/c/t/x ]]   # a missing tool: no file, no error, returns 1
+# @check: [[ -d $BASH_REPO_CACHE/init ]]
+# @check: startup_cache_saves_then_reuses
+# @check: startup_cache_regenerates_when_command_changes
+# @check: startup_cache_skips_missing_tools
+#   ^ named checks: see "CHECK HELPERS" in BASH_SCRIPTS/x-test-bash-repo.sh, or run  x-test-bash-repo.sh --helpers
 
 # ======= STARTUP CACHE =======
 # WHY: several tools hand bash their setup code by PRINTING it -- `eval "$(zoxide init bash)"`,

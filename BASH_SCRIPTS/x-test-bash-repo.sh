@@ -2,8 +2,9 @@
 
 # x-test-bash-repo.sh -- "does this whole repo still work?" in one command (~15 s).
 #
-# USAGE:  x-test-bash-repo.sh            static + shell load + per-file checks
-#         x-test-bash-repo.sh --static   syntax + shellcheck only (a few seconds, no shell is started)
+# USAGE:  x-test-bash-repo.sh             static + shell load + per-file checks
+#         x-test-bash-repo.sh --static    syntax + shellcheck only (a few seconds, no shell is started)
+#         x-test-bash-repo.sh --helpers   list the named checks @check lines can use, and what each checks
 # ENV:    BASH_TEST_BUDGET_MS         max cold-load time in ms, empty cache (default 5000; ~3000 measured)
 #         BASH_TEST_RELOAD_BUDGET_MS  max reload time in ms, warm cache     (default 1000; ~300 measured)
 #         BASH_TEST_TIMEOUT           seconds before the child shell is killed (default 60)
@@ -37,6 +38,9 @@
 #
 #      They are comments in column 0, so they cost nothing at shell startup. A sourced tool file with real
 #      code but no @check lines is only listed as "no checks yet" -- never a failure.
+#      Keep each @check ONE short statement. Anything with more than one step uses a named helper from
+#      the CHECK HELPERS section below (e.g. `# @check: completion_loads_on_first_tab fd`); list them
+#      with `x-test-bash-repo.sh --helpers`.
 #
 # HOW IT WORKS: main.sh only loads in an interactive shell, so this script runs itself a second time as
 # `bash -i <this file> --child`. The child appends result lines to a TSV file; the parent polls that file
@@ -68,6 +72,204 @@ _xtbr_usage() { sed -n '3,/^# WHAT IT CHECKS/p' "${BASH_SOURCE[0]}" | sed '$d; s
 
 # $1 = variable to set, $2 = milliseconds  ->  "12.3s". (printf -v: no subshell, which is slow on Windows.)
 _xtbr_fmt() { printf -v "$1" '%d.%ds' $(($2 / 1000)) $((($2 % 1000) / 100)); }
+
+# Print the documentation of the CHECK HELPERS section below (for --helpers).
+_xtbr_helpers() {
+    sed -n '/^# >>> CHECK HELPERS/,/^# <<< CHECK HELPERS/p' "${BASH_SOURCE[0]}" \
+        | grep '^#' | sed -e '1d' -e '$d' -e 's/^# \{0,1\}//'
+}
+
+# >>> CHECK HELPERS ================================================================================
+# Named checks that `# @check:` lines can use, so each check reads as one plain statement:
+#
+#     # @check: completion_loads_on_first_tab fd
+#
+# - They exist ONLY while this test runs -- never in your normal shells, so they cost nothing at startup.
+# - Each exits 0 when the statement is true. Otherwise it prints ONE line saying what it found instead,
+#   and the test shows that line under the [FAIL].
+# - List them any time with:  x-test-bash-repo.sh --helpers
+# - Add one here when a check needs more than one step (&&, ;, $?) or the same kind of check is
+#   needed in more than one file. Name it as the statement it checks.
+#
+# ---- checks for any tool file ----
+#
+# completion_is_lazy <command>...
+#     Each command has only the startup placeholder for tab completion (lazy_complete), meaning
+#     nothing was generated at shell start.
+#
+# completion_loads_on_first_tab <command> [--alias <name>]
+#     Presses TAB once and checks <command> -- and <name>, if given -- now use the tool's REAL tab
+#     completion. Passes without checking when the tool isn't installed on this machine.
+#
+# in_startup_cache <file>...
+#     Each file is saved (and not empty) in the startup cache, e.g. init/fzf.bash -- so the tool's setup
+#     comes from there instead of starting the tool. (In this test the cache is a throwaway folder.)
+#
+# prompt_hook_installed_once <hook>...
+#     Each hook is in PROMPT_COMMAND exactly once, also counting hooks merged into one entry with `;`
+#     (zoxide does that). Runs after the test's reload, so it catches hooks piling up per reload.
+#
+# on_path_once <dir>...
+#     Each directory is on PATH exactly once (so a reload didn't add another copy).
+#
+# posh_session_id_is_fresh
+#     oh-my-posh's POSH_SESSION_ID is a valid id and is NOT the one inside the saved init script:
+#     every shell must get its own.
+#
+# ---- self-tests of this repo's own shared helpers ----
+# (Each works in its own folder inside the check's subshell, so the BASH_REPO_CACHE / PATH /
+#  PROMPT_COMMAND it sets up never leak into the shell being tested.)
+#
+# startup_cache_saves_then_reuses
+#     The first startup_cache call runs the tool and saves its output (key line first); the second
+#     call reuses that saved file instead of running the tool again.
+#
+# startup_cache_regenerates_when_command_changes
+#     Calling the same tool with different arguments replaces the saved output.
+#
+# startup_cache_skips_missing_tools
+#     A tool that isn't installed: startup_cache returns 1, saves nothing and prints nothing.
+#
+# path_prepend_keeps_one_copy_at_front
+#     path_prepend on a PATH that already holds the folder 3 times leaves exactly one copy, at the front.
+#
+# prompt_command_remove_keeps_other_hooks
+#     prompt_command_remove deletes only the named hook -- whole entries and `;` pieces -- and keeps
+#     every other hook as it was.
+
+completion_is_lazy() {
+    local cmd spec
+    for cmd in "$@"; do
+        spec=$(complete -p "$cmd" 2> /dev/null)
+        [[ $spec == *"_lazy_complete_load $cmd" ]] && continue
+        echo "$cmd: expected the lazy placeholder, found: ${spec:-no tab completion at all}"
+        return 1
+    done
+}
+
+completion_loads_on_first_tab() {
+    local cmd="$1" alias="" spec alias_spec
+    [[ ${2:-} == --alias ]] && alias="${3:-}"
+    type -P "$cmd" > /dev/null || return 0
+    _lazy_complete_load "${alias:-$cmd}"
+    spec=$(complete -p "$cmd" 2> /dev/null)
+    if [[ -z $spec || $spec == *_lazy_complete_load* ]]; then
+        echo "$cmd: no real tab completion after the first TAB (found: ${spec:-nothing})"
+        return 1
+    fi
+    [[ -z $alias ]] && return 0
+    alias_spec=$(complete -p "$alias" 2> /dev/null)
+    if [[ ${alias_spec% *} != "${spec% *}" ]]; then
+        echo "$alias: should complete like $cmd ('${spec% *}'), found: ${alias_spec:-nothing}"
+        return 1
+    fi
+}
+
+in_startup_cache() {
+    local f
+    for f in "$@"; do
+        [[ -s $BASH_REPO_CACHE/$f ]] && continue
+        echo "$f: not saved in the startup cache ($BASH_REPO_CACHE)"
+        return 1
+    done
+}
+
+prompt_hook_installed_once() {
+    local hook n
+    for hook in "$@"; do
+        n=$(printf '%s\n' "${PROMPT_COMMAND[@]}" | tr ';' '\n' | grep -cxF -- "$hook")
+        ((n == 1)) && continue
+        echo "$hook: in PROMPT_COMMAND $n times, expected once"
+        return 1
+    done
+}
+
+on_path_once() {
+    local dir n
+    for dir in "$@"; do
+        n=$(tr ':' '\n' <<< "$PATH" | grep -cxF -- "$dir")
+        ((n == 1)) && continue
+        echo "$dir: on PATH $n times, expected once"
+        return 1
+    done
+}
+
+posh_session_id_is_fresh() {
+    local saved="$BASH_REPO_CACHE/init/oh-my-posh.bash"
+    if [[ ! $POSH_SESSION_ID =~ ^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$ ]]; then
+        echo "POSH_SESSION_ID is not a valid id: '$POSH_SESSION_ID'"
+        return 1
+    fi
+    if grep -qF -- "$POSH_SESSION_ID" "$saved" 2> /dev/null; then
+        echo "this shell uses the session id saved in $saved instead of its own"
+        return 1
+    fi
+}
+
+startup_cache_saves_then_reuses() {
+    local BASH_REPO_CACHE="$PWD/selftest-saves" first key
+    if ! startup_cache t/u -- uname -s || [[ ! -s $REPLY ]]; then
+        echo "the first call saved nothing"
+        return 1
+    fi
+    first=$REPLY
+    IFS= read -r key < "$first"
+    if [[ $key != "# key: "*" | uname -s | bash $BASH_VERSION" ]]; then
+        echo "unexpected key line: $key"
+        return 1
+    fi
+    echo "# reuse-marker" >> "$first" # survives only if the second call reuses the file
+    startup_cache t/u -- uname -s
+    if [[ $REPLY != "$first" ]] || ! grep -q reuse-marker "$first"; then
+        echo "the second call ran the tool again instead of reusing $first"
+        return 1
+    fi
+}
+
+startup_cache_regenerates_when_command_changes() {
+    local BASH_REPO_CACHE="$PWD/selftest-regenerates" key
+    startup_cache t/u -- uname -s
+    startup_cache t/u -- uname -m
+    IFS= read -r key < "$REPLY"
+    if [[ $key != *"| uname -m |"* ]]; then
+        echo "still the old output after the command changed: $key"
+        return 1
+    fi
+}
+
+startup_cache_skips_missing_tools() {
+    local BASH_REPO_CACHE="$PWD/selftest-missing"
+    if startup_cache t/x -- no-such-tool-xyz; then
+        echo "returned success for a tool that isn't installed"
+        return 1
+    fi
+    if [[ -n $REPLY || -e $BASH_REPO_CACHE/t/x ]]; then
+        echo "left something behind for a tool that isn't installed"
+        return 1
+    fi
+}
+
+path_prepend_keeps_one_copy_at_front() {
+    local PATH="/a:/x:/b:/x:/x"
+    path_prepend /x
+    if [[ $PATH != "/x:/a:/b" ]]; then
+        echo "expected /x:/a:/b, got $PATH"
+        return 1
+    fi
+}
+
+prompt_command_remove_keeps_other_hooks() {
+    local -a PROMPT_COMMAND=("a;x" x "x;b" "history -a" "c;history -a;d" "xx;x;x")
+    local got
+    prompt_command_remove x
+    prompt_command_remove "history -a"
+    printf -v got '%s|' "${PROMPT_COMMAND[@]}"
+    if [[ $got != "a|b|c;d|xx|" ]]; then
+        echo "expected a|b|c;d|xx|  got $got"
+        return 1
+    fi
+}
+# <<< CHECK HELPERS ================================================================================
 
 # --------------------------------------------------------------------------------------------------
 # PARENT: live output
@@ -421,6 +623,10 @@ x-test-bash-repo() {
     for arg in "$@"; do
         case $arg in
             --static) mode=static ;;
+            --helpers)
+                _xtbr_helpers
+                return 0
+                ;;
             -h | --help)
                 _xtbr_usage
                 return 0
