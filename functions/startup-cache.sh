@@ -5,7 +5,7 @@
 # @check: startup_cache_saves_then_reuses
 # @check: startup_cache_regenerates_when_command_changes
 # @check: startup_cache_skips_missing_tools
-#   ^ named checks: see "CHECK HELPERS" in BASH_SCRIPTS/x-test-all-bash-repo.sh, or run  x-test-all-bash-repo.sh --helpers
+#   ^ named checks: see "CHECK HELPERS" in BASH_SCRIPTS/tests/x-test-all-bash-repo.sh, or run  x-test-all-bash-repo.sh --helpers
 
 # ======= STARTUP CACHE =======
 # WHY: several tools hand bash their setup code by PRINTING it -- `eval "$(zoxide init bash)"`,

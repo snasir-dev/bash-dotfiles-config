@@ -6,7 +6,7 @@
 # @check: fzf --version > /dev/null
 # @check: in_startup_cache init/fzf.bash
 # @check: declare -F fzf-file-widget __fzf_cd__ > /dev/null
-#   ^ named checks: see "CHECK HELPERS" in BASH_SCRIPTS/x-test-all-bash-repo.sh, or run  x-test-all-bash-repo.sh --helpers
+#   ^ named checks: see "CHECK HELPERS" in BASH_SCRIPTS/tests/x-test-all-bash-repo.sh, or run  x-test-all-bash-repo.sh --helpers
 
 #=======================================
 # FZF - Setup a CUSTOM THEME for fzf

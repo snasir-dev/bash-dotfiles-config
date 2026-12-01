@@ -31,7 +31,7 @@
 #       # @check: in_startup_cache init/mytool.bash         mytool's setup is read from the cache
 #       # @check: prompt_hook_installed_once _mytool_hook   the hook is installed exactly once
 #       # @check: on_path_once "$HOME/mytool/bin"           the folder is on PATH exactly once
-# Where they live and what each one checks:  BASH_SCRIPTS/x-test-all-bash-repo.sh, section "CHECK HELPERS"
+# Where they live and what each one checks:  BASH_SCRIPTS/tests/x-test-all-bash-repo.sh, section "CHECK HELPERS"
 #                         or list them all:  x-test-all-bash-repo.sh --helpers
 # Need a new kind of check? Add it to that section, named as the statement it checks.
 #

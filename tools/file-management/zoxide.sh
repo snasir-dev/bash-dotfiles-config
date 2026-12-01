@@ -6,7 +6,7 @@
 # @check: [[ -n $_ZO_FZF_OPTS ]]
 # @check: prompt_hook_installed_once __zoxide_hook
 # @check: in_startup_cache init/zoxide.bash
-#   ^ named checks: see "CHECK HELPERS" in BASH_SCRIPTS/x-test-all-bash-repo.sh, or run  x-test-all-bash-repo.sh --helpers
+#   ^ named checks: see "CHECK HELPERS" in BASH_SCRIPTS/tests/x-test-all-bash-repo.sh, or run  x-test-all-bash-repo.sh --helpers
 
 # zoxide: Better (cd) replacement. Smarter cd. It remembers which directories you use most frequently, so you can "jump" to them in just a few keystrokes.
 # Github: https://github.com/ajeetdsouza/zoxide

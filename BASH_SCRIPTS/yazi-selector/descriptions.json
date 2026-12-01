@@ -155,11 +155,11 @@
             "params": "",
             "example": "x-script-selector.sh"
         },
-        "x-test-script.sh": {
+        "x-demo-test-script.sh": {
             "description_linemode_col": "scratch/demo script",
             "desc": "Demo script for testing what's available to a standalone script process (only exported vars/functions, per CLAUDE.md).",
             "params": "",
-            "example": "x-test-script.sh"
+            "example": "x-demo-test-script.sh"
         },
         "x-initialize-new-git-repo.sh": {
             "description_linemode_col": "create + push a new private GitHub repo",

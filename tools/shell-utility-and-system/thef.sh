@@ -3,7 +3,7 @@
 # @requires: thefuck
 # @check: type fix oops why > /dev/null
 # @check: in_startup_cache init/thefuck-fix.bash init/thefuck-oops.bash init/thefuck-why.bash
-#   ^ named checks: see "CHECK HELPERS" in BASH_SCRIPTS/x-test-all-bash-repo.sh, or run  x-test-all-bash-repo.sh --helpers
+#   ^ named checks: see "CHECK HELPERS" in BASH_SCRIPTS/tests/x-test-all-bash-repo.sh, or run  x-test-all-bash-repo.sh --helpers
 
 # --- ENVIRONMENT VARIABLES ---
 

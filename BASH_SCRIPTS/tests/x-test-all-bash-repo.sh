@@ -630,7 +630,8 @@ x-test-all-bash-repo() {
         esac
     done
 
-    XTBR_TREE=$(cd "$(dirname "$self")/.." && pwd) || return 2
+    # This file is <repo>/BASH_SCRIPTS/tests/x-test-all-bash-repo.sh, so the repo is two folders up.
+    XTBR_TREE=$(cd "$(dirname "$self")/../.." && pwd) || return 2
     XTBR_WORK=$(mktemp -d) || return 2
     XTBR_RESULTS="$XTBR_WORK/results.tsv"
     XTBR_BUDGET_MS="${BASH_TEST_BUDGET_MS:-5000}"

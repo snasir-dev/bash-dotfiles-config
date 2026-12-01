@@ -3,7 +3,7 @@
 # @requires: bat
 # @check: bat --version > /dev/null
 # @check: completion_loads_on_first_tab bat
-#   ^ named checks: see "CHECK HELPERS" in BASH_SCRIPTS/x-test-all-bash-repo.sh, or run  x-test-all-bash-repo.sh --helpers
+#   ^ named checks: see "CHECK HELPERS" in BASH_SCRIPTS/tests/x-test-all-bash-repo.sh, or run  x-test-all-bash-repo.sh --helpers
 
 # Official Github: https://github.com/sharkdp/bat
 

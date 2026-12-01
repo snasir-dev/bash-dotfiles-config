@@ -193,8 +193,10 @@ echo ""
 source_sh_files "completions" "$BASH_DIR/completions"
 echo ""
 
-# Add scripts directory to PATH (so every BASH_SCRIPTS/ script runs by filename).
+# Add the scripts folders to PATH, so the scripts directly inside them run by filename
+# (e.g. x-test-all-bash-repo.sh in tests/). Other subfolders are reached through the `x` picker.
 # path_prepend (env/path.sh) keeps exactly one copy on PATH, so a reload doesn't add it again.
+path_prepend "$BASH_DIR/BASH_SCRIPTS/tests"
 path_prepend "$BASH_DIR/BASH_SCRIPTS"
 
 # Source local machine-specific settings
@@ -237,7 +239,7 @@ if [[ -z ${_BASH_REPO_LOADED:-} ]] && command -v fastfetch > /dev/null 2>&1; the
 fi
 
 # Reminder (verbose mode only, so `reload -s` stays silent): how to check that everything still works.
-# \e[2m = dim, \e[0m = reset. The script lives in BASH_SCRIPTS/, so it is on PATH and shows up in the `x` picker.
+# \e[2m = dim, \e[0m = reset. The script lives in BASH_SCRIPTS/tests/, so it is on PATH and shows up in the `x` picker.
 if [[ $DEBUG == true ]]; then
     printf '\e[2mTo check everything still works, run x and pick x-test-all-bash-repo.sh (or just type its name). It takes ~15 s and checks syntax + shellcheck, clean load and reload, cd aliases, and each tool.\e[0m\n'
 fi

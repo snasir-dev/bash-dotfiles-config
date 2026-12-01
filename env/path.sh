@@ -2,9 +2,9 @@
 
 # @check: declare -F path_prepend > /dev/null
 # @check: path_prepend_keeps_one_copy_at_front
-# @check: on_path_once "$BASH_DIR/BASH_SCRIPTS" "$QUICKLOOK_UNIX_PATH"
+# @check: on_path_once "$BASH_DIR/BASH_SCRIPTS" "$BASH_DIR/BASH_SCRIPTS/tests" "$QUICKLOOK_UNIX_PATH"
 # @check: [[ $QUICKLOOK_UNIX_PATH == "$(cygpath -u "$LOCALAPPDATA/Programs/QuickLook")" ]]   # the pure-bash conversion matches cygpath
-#   ^ named checks: see "CHECK HELPERS" in BASH_SCRIPTS/x-test-all-bash-repo.sh, or run  x-test-all-bash-repo.sh --helpers
+#   ^ named checks: see "CHECK HELPERS" in BASH_SCRIPTS/tests/x-test-all-bash-repo.sh, or run  x-test-all-bash-repo.sh --helpers
 
 # ======================================================================
 # path_prepend <dir> - THE way every file in this repo adds to PATH

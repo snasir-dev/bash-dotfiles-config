@@ -1,15 +1,16 @@
 #!/bin/bash
 
-# This script is a test script to demonstrate functionality.
+# Demo, not a check of the repo: shows what a standalone script can and cannot see from your shell
+# (only exported variables and functions -- .bashrc is never sourced into a script).
 
-x-test-script() {
-    echo "Running x-test.sh script..."
+x-demo-test-script() {
+    echo "Running x-demo-test-script.sh script..."
 
     # Example command to run
     echo "This is a test command."
 
     # You can add more commands here as needed
-    echo "x-test.sh completed successfully."
+    echo "x-demo-test-script.sh completed successfully."
 
     # POWERTOYS_PLUGIN_DEST_PATH="$LOCALAPPDATA/Microsoft/PowerToys/PowerToys Run/Plugins"
     # WINDOWS_PLUGIN_DEST_PATH=$(cygpath -w "$POWERTOYS_PLUGIN_DEST_PATH")
@@ -60,7 +61,7 @@ test_what_is_available_in_script() {
     echo
 }
 
-x-test-script "$@"
+x-demo-test-script "$@"
 
 # DO NOT NEED TO USE FUNCTIONS CAN JUST PUT INFORMATION DIRECTLY. See 'x-powertoys-run-install-plugin.sh' for example.
 
