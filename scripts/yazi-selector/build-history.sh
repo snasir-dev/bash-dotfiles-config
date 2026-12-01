@@ -1,6 +1,6 @@
 #!/bin/bash
 # Aggregator for the Yazi selector's "Command History" view
-# (BASH_SCRIPTS/x-script-selector-YAZI.sh). Reads the TSV log written by
+# (scripts/x-script-selector-YAZI.sh). Reads the TSV log written by
 # tools/shell-utility-and-system/bash-history-log.sh, collapses it to one row
 # per unique command, and materializes three folders inside the selector's
 # cache tree:

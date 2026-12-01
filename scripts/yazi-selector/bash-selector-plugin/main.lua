@@ -16,7 +16,7 @@
 -- Windows binary) and Git Bash can represent the same path differently.
 --
 -- Entering the "Command History" folder itself is intercepted too: it
--- synchronously runs build-history.sh (see BASH_SCRIPTS/yazi-selector/) to
+-- synchronously runs build-history.sh (see scripts/yazi-selector/) to
 -- lazily materialize Recent/ and Frequent/ before actually navigating in --
 -- see build-history.sh's own header for why this is a real, felt wait (not
 -- instant) and how its debounce keeps repeat visits cheap.

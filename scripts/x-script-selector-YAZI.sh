@@ -4,8 +4,8 @@
 # Aliased/wrapped in aliases/aliases.sh as x-script-selector-yazi / yscripts / xy / XY.
 
 # YAZI-based alternative to x-script-selector.sh: browses bash functions
-# (functions/*.sh), standalone scripts (BASH_SCRIPTS/**/*.sh), AND your
-# command history ("Command History" -- see BASH_SCRIPTS/yazi-selector/
+# (functions/*.sh), standalone scripts (scripts/**/*.sh), AND your
+# command history ("Command History" -- see scripts/yazi-selector/
 # build-history.sh) in one Yazi session, using your normal ~/.config/yazi
 # keybinds -- no separate Yazi config. Selecting an item (your normal
 # "enter" key) opens an action menu instead of blindly running it: execute /
@@ -20,7 +20,7 @@
 #   - Alt+G (x-script-selector-yazi-insert):       INSERTS it at your cursor
 #     instead -- see BASH_SELECTOR_INSERT below and config/bash_keybinds.sh.
 #
-# See BASH_SCRIPTS/yazi-selector/ for the cache builder (build-index.sh), the
+# See scripts/yazi-selector/ for the cache builder (build-index.sh), the
 # plugin source (bash-selector-plugin/main.lua), the hover-description/
 # linemode source (init-snippet.lua), and descriptions.json -- the file to
 # edit when adding or describing entries. Both Lua files are SYMLINKED (not
@@ -107,7 +107,7 @@ _bash_selector_banner() {
 }
 
 x-script-selector-YAZI() {
-    local sel_dir="$BASH_DIR/BASH_SCRIPTS/yazi-selector"
+    local sel_dir="$BASH_DIR/scripts/yazi-selector"
     local cache="$HOME/.cache/bash-selector"
     local yazi_home="${YAZI_CONFIG_HOME:-$HOME/.config/yazi}"
     local plug_src="$sel_dir/bash-selector-plugin/main.lua"

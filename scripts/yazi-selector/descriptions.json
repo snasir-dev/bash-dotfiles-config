@@ -151,7 +151,7 @@
         },
         "x-script-selector.sh": {
             "description_linemode_col": "fzf script picker (original)",
-            "desc": "The original fzf-based picker: lists BASH_SCRIPTS/**/*.sh and runs whichever one you select.",
+            "desc": "The original fzf-based picker: lists scripts/**/*.sh and runs whichever one you select.",
             "params": "",
             "example": "x-script-selector.sh"
         },

@@ -7,7 +7,7 @@
 -- $YAZI_CONFIG_HOME/bash-selector-ui.lua -- same @create-symlinks.ps1 entry (in the DOTFILES/
 -- shared-resources repo) that links bash-selector-plugin/main.lua, set up ONCE per machine, not
 -- by x-script-selector-YAZI.sh. init.lua itself only keeps a two-line stub that dofiles the
--- link. See BASH_SCRIPTS/yazi-selector/ -- descriptions.json is the file to edit for
+-- link. See scripts/yazi-selector/ -- descriptions.json is the file to edit for
 -- functions/scripts; build-history.sh is what produces history.lua.
 --
 -- Two separate tables, on purpose:

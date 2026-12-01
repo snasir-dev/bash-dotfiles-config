@@ -30,7 +30,7 @@ bind -x '"\eu": copy_and_clear_line' # Bind to Alt+U
 # Bind Alt+G to open the Yazi bash function/script selector and INSERT the
 # selection at the cursor in the current line (instead of running it) -- same
 # idea as fzf's own Ctrl+T widget. Keep typing/editing, then press Enter yourself.
-# See BASH_SCRIPTS/yazi-selector/ in this repo, and x-script-selector-yazi-insert()
+# See scripts/yazi-selector/ in this repo, and x-script-selector-yazi-insert()
 # in aliases/aliases.sh.
 # NOTE: this used to be bound to Ctrl+Alt+X, which does nothing in VS Code's
 # integrated terminal -- VS Code's Electron layer treats Ctrl+Alt as AltGr, and

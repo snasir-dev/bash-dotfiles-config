@@ -13,12 +13,12 @@ There is no build step or package manager. "Running" this project means sourcing
 
 - **Verify the whole repo**: `x-test-all-bash-repo.sh` (~15 s; `--static` for just syntax + shellcheck). Run it after any change or refactor. It starts a fresh shell on this repo's own files and checks: clean load, clean reload, startup time, every `cd` alias target exists, and each sourced file's check lines. Exit code 1 = a FAIL; a missing tool is a SKIP, not a FAIL.
   - Check lines are column-0 comments at the top of any sourced file (zero startup cost): `# @requires: bin ...` and `# @check: <bash that must exit 0>`. **New tool files must carry them** — see `tools/_placeholder/template`. A bug that only shows when a function is *called* (not when sourced) needs its own `@check`; see `tools/file-management/yazi.sh`.
-  - **One `@check` = one short statement.** Anything with more than one step (`&&`, `;`, `$?`) becomes a *named check* — a test-only function in the "CHECK HELPERS" section of `BASH_SCRIPTS/tests/x-test-all-bash-repo.sh`, named as the statement it checks (e.g. `# @check: completion_loads_on_first_tab fd`), that prints one line saying what it found when it fails. `x-test-all-bash-repo.sh --helpers` lists them; files that use them say so in one line under their checks.
+  - **One `@check` = one short statement.** Anything with more than one step (`&&`, `;`, `$?`) becomes a *named check* — a test-only function in the "CHECK HELPERS" section of `scripts/tests/x-test-all-bash-repo.sh`, named as the statement it checks (e.g. `# @check: completion_loads_on_first_tab fd`), that prints one line saying what it found when it fails. `x-test-all-bash-repo.sh --helpers` lists them; files that use them say so in one line under their checks.
 - **Reload the shell after any change**: `src` / `reload` / `refresh` / `r` / `R` (all aliases for `reload_shell`, defined in `aliases/aliases.sh`) — re-sources `$BASH_DIR/main.sh` (what `~/.bashrc` does), re-running the whole bootstrap chain below. This is the primary way to verify a change works.
   - `reload_shell` defaults to verbose (`DEBUG=true`), printing a `Sourcing [label (folder/file)]: path` line for every file loaded. Pass `false` / `-s` / `--silent` / `-q` / `--quiet` to silence it: `reload_shell -s`. `--rebuild` first deletes the startup cache (below).
 - **Try another checkout (a worktree) without touching `~/.bashrc`**: `BASH_DIR=<checkout> bash --rcfile <checkout>/main.sh -i`; `exit` returns to the normal shell.
 - **First-time install on a machine**: `./setup_bash.sh` from the repo root — backs up any existing `~/.bashrc`/`~/.bash_profile` to a timestamped folder, symlinks them to this repo's `config/setup/` copies, and creates `~/.bash_local` if missing.
-- **Run/find a standalone script**: type `scripts`, `x`, or `X` to fuzzy-pick and run any script under `BASH_SCRIPTS/` via `fzf` (see `x-script-selector.sh`), or call it directly by filename if it sits in `BASH_SCRIPTS/` or `BASH_SCRIPTS/tests/` (the only two on `PATH`).
+- **Run/find a standalone script**: type `scripts`, `x`, or `X` to fuzzy-pick and run any script under `scripts/` via `fzf` (see `x-script-selector.sh`), or call it directly by filename if it sits in `scripts/` or `scripts/tests/` (the only two on `PATH`).
 - **Formatting**: `.editorconfig` encodes `shfmt` conventions for this repo — LF line endings, 4-space indent, `bash` variant, `binary_next_line`, `switch_case_indent`, `space_redirects`, `simplify_binary`. Match these by hand if `shfmt` isn't run.
 - **Linting**: no CI/config file, but existing code uses `# shellcheck disable=SC____` inline comments where a warning is intentionally suppressed — follow that pattern rather than removing checks silently.
 
@@ -35,7 +35,7 @@ Everything hinges on one env var, `$BASH_DIR`, and one entry-point script, `main
    ```
 
    `functions` must load before `aliases` because some aliases call functions defined there. After the sweep, `main.sh` also:
-   - `path_prepend` for `BASH_SCRIPTS/` and `BASH_SCRIPTS/tests/` — makes the scripts directly in those two folders runnable by filename.
+   - `path_prepend` for `scripts/` and `scripts/tests/` — makes the scripts directly in those two folders runnable by filename.
    - Sources `~/.bash_local` if present — gitignored, machine-specific overrides/secrets, never committed.
    - Sources `config/themes/oh-my-posh/setup_oh_my_posh.sh` directly (not part of the generic sweep) and warns if it's missing.
 
@@ -55,18 +55,18 @@ Each top-level directory has exactly one job; keep that separation when adding t
 | `completions/` | `completions.sh` + `packages/` (vendored completion scripts, e.g. `eza.bash`) | new completion script |
 | `tools/` | One `.sh` per CLI tool's config/aliases/wrappers, grouped by category (`development/`, `file-management/`, `shell-utility-and-system/`, `text/…`) | `tools/<category>/<tool>.sh`; new category if none fits (see `tools/_placeholder/template`) |
 | `config/` | `bash_keybinds.sh`, `setup/` (the real `.bashrc`/`.bash_profile` targets), `themes/oh-my-posh/` | — |
-| `BASH_SCRIPTS/` | Standalone executable scripts (see below) | `x-<kebab-case>.sh`, anywhere under this tree |
+| `scripts/` | Standalone executable scripts (see below) | `x-<kebab-case>.sh`, anywhere under this tree |
 | `.bash_local` | Gitignored, machine-specific overrides/secrets | — |
 
 To exclude a file/folder from `main.sh`'s auto-sourcing sweep, add it to the `EXCLUDE_FILES` / `EXCLUDE_DIRS` / `EXCLUDE_FILES_BY_DIR` arrays inside `source_sh_files` in `main.sh`.
 
-## The `BASH_SCRIPTS/` convention
+## The `scripts/` convention
 
 This is the "easy way to create/launch/find scripts" the repo is built around:
 
-- Scripts live under `BASH_SCRIPTS/` (optionally in a category subfolder, e.g. `git_scripts/`, `kubernetes/`, `tests/`), named `x-<kebab-case-name>.sh`, and are made executable.
+- Scripts live under `scripts/` (optionally in a category subfolder, e.g. `git_scripts/`, `kubernetes/`, `tests/`), named `x-<kebab-case-name>.sh`, and are made executable.
 - Each script typically wraps its logic in a same-named function and invokes it at the bottom with `"$@"` (see `x-create-symlinks.sh`, `tests/x-demo-test-script.sh`).
-- **No registration step is needed anywhere else.** `main.sh` puts `BASH_SCRIPTS/` and `BASH_SCRIPTS/tests/` on `PATH`, so scripts directly in those are callable by filename (scripts in other subfolders are not — run them through the picker), and `x-script-selector.sh` (aliased to `scripts` / `x` / `X`) uses `fd` + `fzf` to fuzzy-find and run any `.sh` under `BASH_SCRIPTS/` on the fly (results sorted so shallower scripts rank first; the selector excludes itself).
+- **No registration step is needed anywhere else.** `main.sh` puts `scripts/` and `scripts/tests/` on `PATH`, so scripts directly in those are callable by filename (scripts in other subfolders are not — run them through the picker), and `x-script-selector.sh` (aliased to `scripts` / `x` / `X`) uses `fd` + `fzf` to fuzzy-find and run any `.sh` under `scripts/` on the fly (results sorted so shallower scripts rank first; the selector excludes itself).
 - **Scripts do not get `.bashrc` sourced into them.** Bash only sources `.bashrc` for interactive shells, so a script run standalone only inherits *exported* vars/functions from the parent shell — nothing else. Consequences:
   - Functions a script needs must be `export -f`'d (see the bottom of `functions/_general-functions.sh`) or the script must `source "$BASH_DIR/path/to/file.sh"` itself directly (see the header of `x-create-symlinks.sh`, which sources `tools/file-management/fzf.sh` explicitly).
   - `tests/x-demo-test-script.sh` demonstrates/verifies this boundary — useful as a reference when debugging "why isn't my function/alias available in this script".

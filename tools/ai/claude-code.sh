@@ -117,9 +117,9 @@ alias {claude-fast,ccfast}='MAX_THINKING_TOKENS=0 command claude --model sonnet 
 # SESSION SWITCHER: fuzzy-pick any live Claude Code session (interactive or
 # background, across ALL projects on this machine) and attach/resume it in place --
 # no need to open fullscreen agent view (`claude agents`) first. See
-# BASH_SCRIPTS/x-claude-sessions.sh for the implementation.
+# scripts/x-claude-sessions.sh for the implementation.
 # shellcheck disable=SC2139
-alias {ccfzf,claudefzf,ccs,claude-sessions}='$BASH_DIR/BASH_SCRIPTS/x-claude-sessions.sh'
+alias {ccfzf,claudefzf,ccs,claude-sessions}='$BASH_DIR/scripts/x-claude-sessions.sh'
 
 # --- COMPLETIONS ---
 

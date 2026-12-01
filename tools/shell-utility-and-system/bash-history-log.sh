@@ -3,14 +3,14 @@
 # @check: shopt -q histappend
 # @check: declare -F _bash_history_log > /dev/null
 # @check: prompt_hook_installed_once _bash_history_log "history -a"
-#   ^ named checks: see "CHECK HELPERS" in BASH_SCRIPTS/tests/x-test-all-bash-repo.sh, or run  x-test-all-bash-repo.sh --helpers
+#   ^ named checks: see "CHECK HELPERS" in scripts/tests/x-test-all-bash-repo.sh, or run  x-test-all-bash-repo.sh --helpers
 
 # Fixes bash's native command history (it defaults to a 500-entry cap with no
 # append -- the last shell to exit overwrites everyone else's) and adds a
 # lightweight capture hook that logs every command you run -- with a real
 # timestamp, exit code, cwd, and terminal -- to a TSV log. That log is what
 # the Yazi selector's "Command History" view (xy / XY / Alt+G) reads, via
-# BASH_SCRIPTS/yazi-selector/build-history.sh (the aggregator) and
+# scripts/yazi-selector/build-history.sh (the aggregator) and
 # x-script-selector-YAZI.sh (the kind=history execution branch).
 #
 # Deliberately does NOT set HISTTIMEFORMAT: that would add a column to

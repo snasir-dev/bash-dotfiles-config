@@ -1,10 +1,10 @@
 #!/bin/bash
 # Cache builder for the Yazi-based bash function/script selector
-# (BASH_SCRIPTS/x-script-selector-YAZI.sh). This file is `source`d, not run
+# (scripts/x-script-selector-YAZI.sh). This file is `source`d, not run
 # standalone -- a cache hit just `return 0`s straight back to the caller.
 #
 # Rebuilds $HOME/.cache/bash-selector/ (a small filesystem Yazi can browse)
-# whenever functions/*.sh, BASH_SCRIPTS/**/*.sh, or descriptions.json changed
+# whenever functions/*.sh, scripts/**/*.sh, or descriptions.json changed
 # since the last build. On a cache hit this costs one `find -newer`; nothing
 # else runs. Pass --rebuild to force it regardless of mtimes.
 #
@@ -27,11 +27,11 @@
 #       │                      NOT touched by a functions/scripts rebuild --
 #       │                      see the targeted removal in step 1 below.
 #       ├── Functions/   one generated file per bash function (real source)
-#       └── Scripts/     verbatim copies of BASH_SCRIPTS/**/*.sh
+#       └── Scripts/     verbatim copies of scripts/**/*.sh
 
 _bash_selector_build_index() {
     local fn_dir="$BASH_DIR/functions"
-    local sc_dir="$BASH_DIR/BASH_SCRIPTS"
+    local sc_dir="$BASH_DIR/scripts"
     local sel_dir="$sc_dir/yazi-selector"
     local json="$sel_dir/descriptions.json"
     local cache="$HOME/.cache/bash-selector"

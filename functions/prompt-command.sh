@@ -2,7 +2,7 @@
 
 # @check: declare -F prompt_command_remove > /dev/null
 # @check: prompt_command_remove_keeps_other_hooks
-#   ^ named checks: see "CHECK HELPERS" in BASH_SCRIPTS/tests/x-test-all-bash-repo.sh, or run  x-test-all-bash-repo.sh --helpers
+#   ^ named checks: see "CHECK HELPERS" in scripts/tests/x-test-all-bash-repo.sh, or run  x-test-all-bash-repo.sh --helpers
 
 # ======= PROMPT_COMMAND HELPERS =======
 

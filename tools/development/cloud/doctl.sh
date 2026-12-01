@@ -3,7 +3,7 @@
 # @requires: doctl
 # @check: completion_is_lazy doctl
 # @check: completion_loads_on_first_tab doctl
-#   ^ named checks: see "CHECK HELPERS" in BASH_SCRIPTS/tests/x-test-all-bash-repo.sh, or run  x-test-all-bash-repo.sh --helpers
+#   ^ named checks: see "CHECK HELPERS" in scripts/tests/x-test-all-bash-repo.sh, or run  x-test-all-bash-repo.sh --helpers
 
 # doctl - DigitalOcean's official CLI (Droplets, Kubernetes/DOKS, Apps, Container Registry, ...).
 # Github: https://github.com/digitalocean/doctl
@@ -30,7 +30,7 @@
 #                        later `doctl` call in this shell goes straight to the .exe with no overhead.
 # `type -P` is a builtin that searches PATH only (ignores functions/aliases) -- no subprocess.
 # `command doctl` runs the real binary; a bare `doctl` here would call this function forever.
-# Not exported, so standalone scripts in BASH_SCRIPTS/ get bash's normal behaviour.
+# Not exported, so standalone scripts in scripts/ get bash's normal behaviour.
 doctl() {
     if type -P doctl > /dev/null; then
         unset -f doctl
