@@ -1,4 +1,4 @@
-# Repo-wide shellcheck settings. shellcheck (CLI, editors, x-test-all-bash-repo.sh) finds this file on its own.
+# Repo-wide shellcheck settings. shellcheck (CLI, editors, x-run-all-tests-bash-repo.sh) finds this file on its own.
 # Only rules that are wrong BY DESIGN for this repo go here; real findings get fixed or get an
 # inline `# shellcheck disable=SCxxxx` with a reason, as the existing code does.
 

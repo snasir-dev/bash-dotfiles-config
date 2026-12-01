@@ -39,7 +39,7 @@ fi
 # timestamp of the folder it's in. So `find` runs once, the list is saved together with every folder
 # in it, and it's reused until one of those folders is newer than the saved list (or a folder is gone).
 # Editing a file's CONTENTS never needs a rebuild: every file is still sourced from disk each time.
-# One list per repo location ($BASH_DIR), so a worktree or x-test-all-bash-repo.sh never shares yours.
+# One list per repo location ($BASH_DIR), so a worktree or x-run-all-tests-bash-repo.sh never shares yours.
 # Sets the globals _BR_FILES (in find's order, same as before) and _BR_DIRS.
 _bash_repo_file_list() {
     local list="$BASH_REPO_CACHE/files-${BASH_DIR//[^A-Za-z0-9]/_}.sh" d stale=""
@@ -194,7 +194,7 @@ source_sh_files "completions" "$BASH_DIR/completions"
 echo ""
 
 # Add the scripts folders to PATH, so the scripts directly inside them run by filename
-# (e.g. x-test-all-bash-repo.sh in tests/). Other subfolders are reached through the `x` picker.
+# (e.g. x-run-all-tests-bash-repo.sh in tests/). Other subfolders are reached through the `x` picker.
 # path_prepend (env/path.sh) keeps exactly one copy on PATH, so a reload doesn't add it again.
 path_prepend "$BASH_DIR/scripts/tests"
 path_prepend "$BASH_DIR/scripts"
@@ -214,7 +214,7 @@ fi
 SETUP_THEME_SCRIPT="$BASH_DIR/config/themes/oh-my-posh/setup_oh_my_posh.sh"
 if [ -f "$SETUP_THEME_SCRIPT" ]; then
     # Same debug line source_sh_files prints, so verbose reloads still list this file -- and
-    # x-test-all-bash-repo.sh, which builds its file list from these lines, still runs its @check lines.
+    # x-run-all-tests-bash-repo.sh, which builds its file list from these lines, still runs its @check lines.
     [[ $DEBUG == true ]] && printf "Sourcing [%s (%s/%s)]: %s\n" "Theme" "oh-my-posh" "setup_oh_my_posh.sh" "$SETUP_THEME_SCRIPT"
     source "$SETUP_THEME_SCRIPT"
 else
@@ -241,7 +241,7 @@ fi
 # Reminder (verbose mode only, so `reload -s` stays silent): how to check that everything still works.
 # \e[2m = dim, \e[0m = reset. The script lives in scripts/tests/, so it is on PATH and shows up in the `x` picker.
 if [[ $DEBUG == true ]]; then
-    printf '\e[2mTo check everything still works, run x and pick x-test-all-bash-repo.sh (or just type its name). It takes ~15 s and checks syntax + shellcheck, clean load and reload, cd aliases, and each tool.\e[0m\n'
+    printf '\e[2mTo check everything still works, run x and pick x-run-all-tests-bash-repo.sh (or just type its name). It takes ~15 s and checks syntax + shellcheck, clean load and reload, cd aliases, and each tool.\e[0m\n'
 fi
 
 # Marks this shell as loaded, so the next source of this file knows it's a reload (see fastfetch above).

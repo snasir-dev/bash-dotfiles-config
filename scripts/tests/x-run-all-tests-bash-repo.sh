@@ -1,10 +1,10 @@
 #!/bin/bash
 
-# x-test-all-bash-repo.sh -- "does this whole repo still work?" in one command (~15 s).
+# x-run-all-tests-bash-repo.sh -- "does this whole repo still work?" in one command (~15 s).
 #
-# USAGE:  x-test-all-bash-repo.sh             static + shell load + per-file checks
-#         x-test-all-bash-repo.sh --static    syntax + shellcheck only (a few seconds, no shell is started)
-#         x-test-all-bash-repo.sh --helpers   list the named checks @check lines can use, and what each checks
+# USAGE:  x-run-all-tests-bash-repo.sh             static + shell load + per-file checks
+#         x-run-all-tests-bash-repo.sh --static    syntax + shellcheck only (a few seconds, no shell is started)
+#         x-run-all-tests-bash-repo.sh --helpers   list the named checks @check lines can use, and what each checks
 # ENV:    BASH_TEST_BUDGET_MS         max cold-load time in ms, empty cache (default 5000; ~3000 measured)
 #         BASH_TEST_RELOAD_BUDGET_MS  max reload time in ms, warm cache     (default 1000; ~300 measured)
 #         BASH_TEST_TIMEOUT           seconds before the child shell is killed (default 60)
@@ -40,7 +40,7 @@
 #      code but no @check lines is only listed as "no checks yet" -- never a failure.
 #      Keep each @check ONE short statement. Anything with more than one step uses a named helper from
 #      the CHECK HELPERS section below (e.g. `# @check: completion_loads_on_first_tab fd`); list them
-#      with `x-test-all-bash-repo.sh --helpers`.
+#      with `x-run-all-tests-bash-repo.sh --helpers`.
 #
 # HOW IT WORKS: main.sh only loads in an interactive shell, so this script runs itself a second time as
 # `bash -i <this file> --child`. The child appends result lines to a TSV file; the parent polls that file
@@ -89,7 +89,7 @@ _xtbr_helpers() {
 # - They exist ONLY while this test runs -- never in your normal shells, so they cost nothing at startup.
 # - Each exits 0 when the statement is true. Otherwise it prints ONE line saying what it found instead,
 #   and the test shows that line under the [FAIL].
-# - List them any time with:  x-test-all-bash-repo.sh --helpers
+# - List them any time with:  x-run-all-tests-bash-repo.sh --helpers
 # - Add one here when a check needs more than one step (&&, ;, $?) or the same kind of check is
 #   needed in more than one file. Name it as the statement it checks, and put its description
 #   (usage line + what it checks) directly above it, like the ones below.
@@ -610,7 +610,7 @@ _xtbr_summary() {
     ((XTBR_FAIL == 0))
 }
 
-x-test-all-bash-repo() {
+x-run-all-tests-bash-repo() {
     local mode=full arg self="${BASH_SOURCE[0]}"
     for arg in "$@"; do
         case $arg in
@@ -624,13 +624,13 @@ x-test-all-bash-repo() {
                 return 0
                 ;;
             *)
-                echo "x-test-all-bash-repo: unknown option '$arg' (try --help)" >&2
+                echo "x-run-all-tests-bash-repo: unknown option '$arg' (try --help)" >&2
                 return 2
                 ;;
         esac
     done
 
-    # This file is <repo>/scripts/tests/x-test-all-bash-repo.sh, so the repo is two folders up.
+    # This file is <repo>/scripts/tests/x-run-all-tests-bash-repo.sh, so the repo is two folders up.
     XTBR_TREE=$(cd "$(dirname "$self")/../.." && pwd) || return 2
     XTBR_WORK=$(mktemp -d) || return 2
     XTBR_RESULTS="$XTBR_WORK/results.tsv"
@@ -697,4 +697,4 @@ if [[ ${1:-} == --child ]]; then
     exit 0
 fi
 
-x-test-all-bash-repo "$@"
+x-run-all-tests-bash-repo "$@"

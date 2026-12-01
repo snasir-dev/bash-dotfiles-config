@@ -3,7 +3,7 @@
 # @requires: doctl
 # @check: completion_is_lazy doctl
 # @check: completion_loads_on_first_tab doctl
-#   ^ named checks: see "CHECK HELPERS" in scripts/tests/x-test-all-bash-repo.sh, or run  x-test-all-bash-repo.sh --helpers
+#   ^ named checks: see "CHECK HELPERS" in scripts/tests/x-run-all-tests-bash-repo.sh, or run  x-run-all-tests-bash-repo.sh --helpers
 
 # doctl - DigitalOcean's official CLI (Droplets, Kubernetes/DOKS, Apps, Container Registry, ...).
 # Github: https://github.com/digitalocean/doctl

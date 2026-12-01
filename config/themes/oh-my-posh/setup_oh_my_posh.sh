@@ -5,7 +5,7 @@
 # @check: prompt_hook_installed_once _omp_hook
 # @check: in_startup_cache init/oh-my-posh.bash
 # @check: posh_session_id_is_fresh
-#   ^ named checks: see "CHECK HELPERS" in scripts/tests/x-test-all-bash-repo.sh, or run  x-test-all-bash-repo.sh --helpers
+#   ^ named checks: see "CHECK HELPERS" in scripts/tests/x-run-all-tests-bash-repo.sh, or run  x-run-all-tests-bash-repo.sh --helpers
 
 # Oh My Posh allows you to use stunning themes in PowerShell, Git Bash, or WSL.
 # We are setting Oh My Posh specifically for bash only.
