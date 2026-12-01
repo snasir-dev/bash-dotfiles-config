@@ -2,8 +2,7 @@
 
 # @check: declare -F path_prepend > /dev/null
 # @check: path_prepend_keeps_one_copy_at_front
-# @check: on_path_once "$BASH_DIR/scripts" "$BASH_DIR/scripts/tests" "$QUICKLOOK_UNIX_PATH"
-# @check: [[ $QUICKLOOK_UNIX_PATH == "$(cygpath -u "$LOCALAPPDATA/Programs/QuickLook")" ]]   # the pure-bash conversion matches cygpath
+# @check: on_path_once "$BASH_DIR/scripts" "$BASH_DIR/scripts/tests"
 #   ^ named checks: see "CHECK HELPERS" in scripts/tests/x-run-all-tests-bash-repo.sh, or run  x-run-all-tests-bash-repo.sh --helpers
 
 # ======================================================================
@@ -44,29 +43,6 @@ path_prepend() {
 # export PATH="$PATH:/path/to/your/command"
 # Example: export PATH="$PATH:/c/Program Files/Git/bin"
 
-# ========= MY EXAMPLE =============
-# My Example:
-# Add the oh-my-posh executable to our $PATH in bash so it properly recognizes the 'oh-my-posh' command. To verify oh-my-posh command is working run command 'oh-my-posh version'
-# export PATH="$PATH:/c/Users/Syed/AppData/Local/Programs/oh-my-posh/bin"
-# ===================================
-
-# ------ QuickLook - Windows File Preview Tool --------
-# $FILE_PATH_TO_EXE
-
-# Append directory to path
-# $LOCALAPPDATA = C:\Users\Syed\AppData\Local
-# Quicklook is installed in C:\Users\Syed\AppData\Local\Programs\QuickLook
-# Windows path -> Unix path in pure bash: `cygpath -u` gives the same result, but starting it costs
-# ~20 ms on every shell start. "C:\Users\..." -> "C:/Users/..." -> "/c/Users/...".
-_ql_path="${LOCALAPPDATA//\\//}"
-if [[ $_ql_path =~ ^([A-Za-z]):(.*)$ ]]; then
-    _ql_path="/${BASH_REMATCH[1],,}${BASH_REMATCH[2]}"
-fi
-QUICKLOOK_UNIX_PATH="$_ql_path/Programs/QuickLook"
-unset _ql_path
-path_prepend "$QUICKLOOK_UNIX_PATH"
-
-# # Can also easily do $LOCALAPPDATA/Programs/QuickLook:$PATH
-# # The shell is smart enough to correctly interpret the "mixed-style" path that results. It understands that $LOCALAPPDATA contains a Windows path (C:\Users\Syed\AppData\Local) and can correctly combine it with the Unix-style forward slash (/) you use for the rest of the path
-# # It would just put the windows path when you would do echo $PATH. Would look like "C:\Users\Syed\AppData\Local/Programs/QuickLook"
-# export PATH="$LOCALAPPDATA/Programs/QuickLook:$PATH"
+# A TOOL's PATH entry lives in that tool's own file under tools/, added with path_prepend -- see
+# tools/development/dotnet.sh and tools/file-management/quicklook.sh. This file keeps path_prepend
+# itself; main.sh adds the scripts/ folders.

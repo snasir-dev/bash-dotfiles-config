@@ -230,19 +230,12 @@ fi
 source_sh_files "Tools: CLI Tools Config Files" "$BASH_DIR/tools"
 echo ""
 
-# Run fastfetch when a new interactive shell starts -- but not on a reload (src / r / reload) of a
-# shell that already showed it. _BASH_REPO_LOADED is set at the very end of this file and is NOT
-# exported, so every new shell (including one started from this one) still shows it.
-if [[ -z ${_BASH_REPO_LOADED:-} ]] && command -v fastfetch > /dev/null 2>&1; then
-    fastfetch
-    echo ""
-fi
-
 # Reminder (verbose mode only, so `reload -s` stays silent): how to check that everything still works.
 # \e[2m = dim, \e[0m = reset. The script lives in scripts/tests/, so it is on PATH and shows up in the `x` picker.
 if [[ $DEBUG == true ]]; then
     printf '\e[2mTo check everything still works, run x and pick x-run-all-tests-bash-repo.sh (or just type its name). It takes ~15 s and checks syntax + shellcheck, clean load and reload, cd aliases, and each tool.\e[0m\n'
 fi
 
-# Marks this shell as loaded, so the next source of this file knows it's a reload (see fastfetch above).
+# Marks this shell as loaded, so the next source of this file knows it's a reload
+# (tools/shell-utility-and-system/fastfetch.sh uses it to show fastfetch only in a NEW shell).
 _BASH_REPO_LOADED=1

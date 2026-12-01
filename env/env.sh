@@ -28,14 +28,9 @@ export MSYS="winsymlinks:nativestrict"
 
 # Sets default editor files as VS CODE
 export EDITOR="code --wait"
-export KUBE_EDITOR="code --wait"
 
-# Git Vars
-# export GIT_AUTHOR_NAME="Your Name"
-# export GIT_AUTHOR_EMAIL="your_email@example.com"
-
-# Config File Varsx
-export KUBECONFIG=~/.kube/config
+# A tool's own env vars live in its file under tools/ -- e.g. KUBECONFIG and KUBE_EDITOR are in
+# tools/development/containers/kubernetes.sh, the (commented) Git vars in tools/development/git.sh.
 
 # Project Specific Paths
 #export PROJECT_DIR="/path/to/your/project"

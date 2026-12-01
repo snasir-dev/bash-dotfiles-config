@@ -49,11 +49,11 @@ Each top-level directory has exactly one job; keep that separation when adding t
 
 | Directory | Purpose | Add new... |
 |---|---|---|
-| `env/` | `env.sh` (exported vars: `XDG_CONFIG_HOME`, `EDITOR`, `KUBECONFIG`, quick-jump path vars like `$devops`, `$k8s`), `path.sh` (PATH entries for Windows `.exe` tools via `cygpath`) | env vars → `env.sh`; PATH entries → `path.sh` |
+| `env/` | `env.sh` (shell-wide vars: `XDG_CONFIG_HOME`, `EDITOR`, `MSYS`, quick-jump path vars like `$devops`, `$k8s`), `path.sh` (`path_prepend`) | shell-wide env vars → `env.sh`; a tool's vars and PATH entries → its `tools/` file |
 | `functions/` | Reusable shell functions, one file per concern (`filepaths.sh`, `filetree.sh`, `symlinks.sh`, `copy.sh`, `directory_traversal_functions.sh`, `_general-functions.sh`) | new function in the matching file, or a new file |
-| `aliases/aliases.sh` | All aliases, grouped in comment-delimited sections; also `reload_shell()` | new alias under the right section |
-| `completions/` | `completions.sh` + `packages/` (vendored completion scripts, e.g. `eza.bash`) | new completion script |
-| `tools/` | One `.sh` per CLI tool's config/aliases/wrappers, grouped by category (`development/`, `file-management/`, `shell-utility-and-system/`, `text/…`) | `tools/<category>/<tool>.sh`; new category if none fits (see `tools/_placeholder/template`) |
+| `aliases/aliases.sh` | General aliases (navigation, safety, the script pickers), grouped in comment-delimited sections; also `reload_shell()` | non-tool alias under the right section |
+| `completions/` | `completions.sh` (the bash-completion framework) + `packages/` (vendored completion scripts, e.g. `eza.bash`) | vendored script → `packages/`; a tool's completion → its `tools/` file |
+| `tools/` | **One tool, one file**: everything for a CLI tool (env vars, PATH entries, functions, aliases, completion) in one `.sh`, grouped by category (`development/`, `file-management/`, `shell-utility-and-system/`, `text/…`) | `tools/<category>/<tool>.sh`; new category if none fits (see `tools/_placeholder/template`) |
 | `config/` | `bash_keybinds.sh`, `setup/` (the real `.bashrc`/`.bash_profile` targets), `themes/oh-my-posh/` | — |
 | `scripts/` | Standalone executable scripts (see below) | `x-<kebab-case>.sh`, anywhere under this tree |
 | `.bash_local` | Gitignored, machine-specific overrides/secrets | — |
@@ -74,4 +74,4 @@ This is the "easy way to create/launch/find scripts" the repo is built around:
 ## Windows-specific notes
 
 - `env/env.sh` sets `MSYS="winsymlinks:nativestrict"` so `ln -s` produces real native Windows symlinks (matching what `mklink`/`New-Item` create), instead of the default MSYS symlink emulation.
-- `cygpath` is used throughout to convert between Windows and Unix path styles (e.g. `env/path.sh` for locating `.exe` install dirs under `$LOCALAPPDATA`, `x-create-symlinks.sh` for resolving/display paths).
+- `cygpath` is used throughout to convert between Windows and Unix path styles (e.g. `functions/filepaths.sh`, `x-create-symlinks.sh` for resolving/display paths).

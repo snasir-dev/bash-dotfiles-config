@@ -2,6 +2,7 @@
 
 # @requires: eza
 # @check: [[ $(alias ls) == "alias ls='eza "* ]]
+# @check: alias ll la l lr > /dev/null
 # @check: eza --version > /dev/null
 
 # eza OFFICIAL GITHUB: https://github.com/eza-community/eza
@@ -27,6 +28,14 @@
 # --no-user            → hide user/owner column
 # --no-permissions     → hide permission bits column
 alias ls="eza --color=always --long --git --no-filesize --icons=always --no-time --no-user --no-permissions"
+
+# Listing shortcuts. They call `ls`, which is the eza alias above, so eza runs them and reads their
+# flags: bash expands an alias whose value starts with another alias when the command runs
+# (ll -> ls -la -> eza ... -la). They used to live in aliases/aliases.sh; see the note there.
+alias ll="ls -la"                                                    # Alias to list files in long format, including hidden files
+alias la="ls -A"                                                     # Alias to list all files, including hidden ones
+alias l="ls -CF"                                                     # Alias to list files in a multi-column format with file type indicators
+alias lr='ls -R --color=auto -F -I "node_modules" -I "bin" -I "obj"' # Recursively list all files with colors and file type indicators, ignoring common build/dependency folders (node_modules, bin, obj)
 
 # --- COMPLETIONS ---
 

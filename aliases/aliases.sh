@@ -73,13 +73,17 @@ x-script-selector-yazi-insert() {
 #====================================================================
 # FILE INFORMATION & LISTING & DIRECTORY NAVIGATION ALIASES         #
 #====================================================================
-# NOTE: using eza now instead of ls. ls command now points to eza. See plugins/file-management/eza.sh for more details.
-
-# ls commands
-alias ll="ls -la"                                                    # Alias to list files in long format, including hidden files
-alias la="ls -A"                                                     # Alias to list all files, including hidden ones
-alias l="ls -CF"                                                     # Alias to list files in a multi-column format with file type indicators
-alias lr='ls -R --color=auto -F -I "node_modules" -I "bin" -I "obj"' # Recursively list all files with colors and file type indicators, ignoring common build/dependency folders (node_modules, bin, obj)
+# ls commands -- MOVED to tools/file-management/eza.sh (kept below, commented out, for reference).
+# How they work: each one calls `ls`, and eza.sh aliases `ls` to eza. Bash expands an alias whose
+# value starts with another alias when the command runs, so `ll` -> `ls -la` -> `eza ... -la`:
+# eza is what actually runs these, and it reads their flags.
+# Why they moved: they only make sense together with that `ls` alias, so they live in eza's file
+# with it -- one tool, one file. If eza is ever removed, they go with it. (They behave the same in
+# either file, since the expansion happens at run time, not when the file is sourced.)
+# alias ll="ls -la"
+# alias la="ls -A"
+# alias l="ls -CF"
+# alias lr='ls -R --color=auto -F -I "node_modules" -I "bin" -I "obj"'
 
 # List files with detailed info, sorted by size
 alias ls-size='du -sh * | sort -rh'
@@ -191,17 +195,7 @@ alias copy="copy"
 #===========================
 # KUBERNETES ALIASES       #
 #===========================
-alias k="kubectl"
-alias kga="k get all,endpoints,ingress,pv,pvc,cm,secrets,nodes -o wide"
-# Get Current Active Namespace
-alias "kgns"="kubectl config view --minify | grep namespace"
-#alias kga-<your-name-space>="k get all,pv,pvc,cm,secrets,nodes -n <namespace-name> -o wide"
-# alias kctx="kubectl config use-context"
-# alias kns="kubectl config set-context --current --namespace"
-
-# Note - must have script x-k8s-kube-info.sh in the scripts directory to run this alias.
-# I have added all scripts to PATH. Can directly call the script by just stating "x-k8s-kube-info". No need for alias
-# alias x-k8s-kube-info="$BASH_DIR/scripts/x-k8s-kube-info.sh"
+# Moved to tools/development/containers/kubernetes.sh (k, kga, kgns) -- one tool, one file.
 
 #===========================
 # GREP + SEARCH ALIASES    #

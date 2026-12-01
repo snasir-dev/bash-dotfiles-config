@@ -1,14 +1,13 @@
 #!/bin/bash
 
-# @check: completion_is_lazy kubectl k minikube docker helm argocd gh
-# @check: completion_loads_on_first_tab kubectl --alias k
-# @check: completion_loads_on_first_tab gh
-#   ^ named checks: see "CHECK HELPERS" in scripts/tests/x-run-all-tests-bash-repo.sh, or run  x-run-all-tests-bash-repo.sh --helpers
-
 #==========================================
 # BASH GENERAL AUTO COMPLETION SCRIPTS    #
-# MOSTLY FOR packages TOOLS & SERVICES #
 #==========================================
+# This file loads ONLY the bash-completion framework (below), which every tool's completion builds on.
+# A tool's own tab completion lives in that tool's file under tools/ -- one tool, one file -- usually as
+#   lazy_complete <tool> -- <tool> completion bash        (functions/startup-cache.sh)
+# e.g. kubectl/k: tools/development/containers/kubernetes.sh, gh: tools/development/gh.sh,
+#      terraform: tools/development/cloud/terraform.sh.
 
 # This section enables general bash completion features.
 # Bash completion allows the shell to suggest and auto-complete commands and options.
@@ -54,62 +53,3 @@ fi
 # else
 #     echo "❌ DEBUG: FAILED to find $BASH_DIR/completions/packages/.bash_completion"
 # fi
-
-#=====================================================================
-# CLI TOOL COMPLETIONS -- loaded LAZILY, on the first TAB (all of them)
-#=====================================================================
-# Each of these tools PRINTS its completion script (`kubectl completion bash`, ...). Running all six at
-# every shell start cost ~1 s, because starting a program on Windows is slow. lazy_complete
-# (functions/startup-cache.sh) registers a placeholder instead -- no program is run at startup. The
-# first TAB on that command in a shell loads the script from ~/.cache/bash-repo/completions/
-# (running the tool only if that saved copy is missing or out of date), then completes as normal.
-# A tool that isn't installed just gets bash's normal completion -- no error.
-#
-# lazy_complete <command> [--alias <name>]... -- <command that prints the completion script>
-
-# kubectl -- `k` (defined in aliases/aliases.sh, KUBERNETES ALIASES) completes exactly like kubectl.
-# Install: choco install kubernetes-cli
-lazy_complete kubectl --alias k -- kubectl completion bash
-
-# Minikube -- install: choco install minikube
-lazy_complete minikube -- minikube completion bash
-
-# Docker CLI, including Docker Compose v2 ("docker compose exec <TAB>" lists the running services).
-lazy_complete docker -- docker completion bash
-
-# Helm (Kubernetes package manager) -- https://helm.sh/docs/helm/helm_completion/
-# Install: choco install kubernetes-helm
-lazy_complete helm -- helm completion bash
-
-# Argo CD CLI -- https://argo-cd.readthedocs.io/en/stable/user-guide/commands/argocd_completion/
-# Its script is ~530 KB, the biggest here: the first TAB takes ~65 ms once per shell.
-# Install: choco install argocd-cli
-lazy_complete argocd -- argocd completion bash
-
-# GitHub CLI (gh) -- https://cli.github.com/manual/gh_completion
-# Install: winget install --id GitHub.cli
-lazy_complete gh -- gh completion -s bash
-
-#=================================================
-# Terraform Auto-Completion SCRIPTS              #
-#=================================================
-# Official Terraform Documentation: https://developer.hashicorp.com/terraform/tutorials/aws-get-started/install-cli#enable-tab-completion
-# Also See: https://developer.hashicorp.com/terraform/cli/commands#shell-tab-completion
-
-# The `terraform -install-autocomplete` command would normally add the following to .bashrc:
-# complete -C C:\ProgramData\chocolatey\lib\terraform\tools\terraform.exe terraform.exe
-# However, this Windows-style path format doesn't work properly in bash on Windows.
-#
-# To fix this, we need to:
-# 1. Get the correct path format using: 'which terraform'
-# 2. Update the complete command to use Unix-style path format
-# 3. Remove the .exe extension from the command name (use 'terraform' not 'terraform.exe')
-# Final command would look as follows: complete -C /c/ProgramData/chocolatey/bin/terraform.exe terraform
-#
-# This enables tab completion for terraform commands, subcommands, and available options.
-# Pre-requisite - Ensure Terraform is installed and available in PATH.
-# Can install on Windows with command: choco install terraform
-if command -v terraform &> /dev/null; then
-    # Note this path is specific to Chocolatey installation on Windows.
-    complete -C /c/ProgramData/chocolatey/bin/terraform.exe terraform
-fi

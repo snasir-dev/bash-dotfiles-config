@@ -31,23 +31,12 @@ alias gfsck="git_fsck"
 # shellcheck disable=SC2139
 alias {groot,gtop}='cd "$(git rev-parse --show-toplevel 2>/dev/null || echo .)"'
 
-# Alias for LazyGit - A TERMINAL USER INTERFACE for GIT
-# alias lg="lazygit" LG="lazygit" Lg="lazygit"
-
-# shellcheck disable=SC2139
-# Brace expansion {lg,LG,Lg} generates three separate aliases (lg, LG, Lg) in a single command. Bash processes this during startup with no runtime performance difference
-alias {lg,LG,Lg,lG}="lazygit"
-
-# All
-# alias lg="lazygit"
-# alias LG="lazygit"
-# alias Lg="lazygit"
+# LazyGit (lg / LG / Lg / lG) is its own tool, so its aliases live in tools/development/lazygit.sh.
 
 #*******************************
 
 # --- COMPLETIONS ---
-# gh (GitHub CLI) completion lives in completions/completions.sh with the other CLI completions.
-# It used to be loaded here as well, which ran `gh completion` twice on every shell start.
+# gh (GitHub CLI) is its own tool: its completion lives in tools/development/gh.sh.
 
 # --- FUNCTIONS ---
 
