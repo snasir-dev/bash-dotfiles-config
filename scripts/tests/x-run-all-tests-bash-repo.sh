@@ -155,6 +155,22 @@ prompt_hook_installed_once() {
     done
 }
 
+# fastfetch_shows_once
+#     _fastfetch_on_first_prompt shows fastfetch on its first call only, even when the terminal keeps
+#     calling it from its own copy of PROMPT_COMMAND (Warp does, so removing the hook isn't enough).
+#     fastfetch is replaced by a counter here, so the real tool never runs.
+fastfetch_shows_once() {
+    local n=0
+    fastfetch() { n=$((n + 1)); }
+    unset _FASTFETCH_SHOWN
+    _fastfetch_on_first_prompt > /dev/null
+    _fastfetch_on_first_prompt > /dev/null
+    if ((n != 1)); then
+        echo "fastfetch ran $n times over two prompts, expected once"
+        return 1
+    fi
+}
+
 # on_path_once <dir>...
 #     Each directory is on PATH exactly once (so a reload didn't add another copy).
 on_path_once() {
